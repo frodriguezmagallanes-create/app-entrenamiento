@@ -25,7 +25,11 @@ window.BRAND = {
   whatsapp:   "",                           // con código de país, sin + ni espacios: "5491112345678"
   instagram:  "",                           // usuario sin @
   plantilla:  "",                           // "hyrox", "gym" o "run": se carga sola la primera vez
-  plan:       null                          // o pegá acá el plan que bajaste con "Bajar plan (.json)"
+  plan:       null,                         // o pegá acá el plan que bajaste con "Bajar plan (.json)"
+
+  // Sección Amigos (comparar marcas). Base de datos Supabase de PlanFit:
+  amigosUrl:  "https://mmjcpgsxumjqwodkndwr.supabase.co",
+  amigosKey:  "sb_publishable_kQQZO6uzrA8K2dIDiKkCqw_NKq9Zvm4"
 };
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -170,6 +174,20 @@ textarea{min-height:64px;resize:vertical}
 .h-act{display:flex;gap:8px;justify-content:flex-end}
 .empty{border:1px dashed var(--line);border-radius:8px;padding:18px;color:var(--mute);text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
 .empty b{color:var(--ink)}
+.code{font:700 28px var(--mono);letter-spacing:.08em}
+.rank td:first-child{width:28px;color:var(--mute);font-family:var(--mono)}
+.rank tr.me td{font-weight:700}
+.rank tr.me td:nth-child(2)::after{content:" · vos";font-weight:500;color:var(--signal)}
+.rank .miss{color:var(--mute)}
+.excat{display:flex;flex-direction:column;gap:12px}
+.wk{display:flex;flex-direction:column;gap:10px}
+.wk .tiles .v small{font:600 13px var(--body);color:var(--mute);margin-left:2px}
+.meter{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--signal);border-radius:4px}
+.goal{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.goal .gl{display:flex;justify-content:space-between;gap:8px}
+.up{color:var(--ok);font-weight:600}.down{color:var(--signal);font-weight:600}
+.pr-hit{background:var(--ok);color:#fff;border-radius:8px;padding:10px 12px;font-weight:600}
 .prs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .pr{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px}
 .pr .v{font:700 20px var(--mono)}
@@ -212,8 +230,8 @@ details.cfg>summary small{font:500 13px var(--body);text-transform:none;color:va
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);
   padding-bottom:env(safe-area-inset-bottom,0px);
   padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
-nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-nav.tabs button{background:none;border:0;color:var(--mute);font:700 14px var(--display);letter-spacing:.02em;text-transform:uppercase;padding:18px 2px 16px;cursor:pointer}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+nav.tabs button{background:none;border:0;color:var(--mute);font:700 13px var(--display);letter-spacing:0;text-transform:uppercase;padding:18px 2px 16px;cursor:pointer}
 nav.tabs button[aria-selected="true"]{color:var(--ink);box-shadow:inset 0 3px 0 var(--signal)}
 @media (max-width:380px){.macros{grid-template-columns:repeat(2,minmax(0,1fr))}.tile .v{font-size:18px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -246,6 +264,7 @@ nav.tabs button[aria-selected="true"]{color:var(--ink);box-shadow:inset 0 3px 0 
     <div class="bar">
       <div class="field" style="flex:1 1 150px"><label for="fDate">Fecha</label><input type="date" id="fDate"></div>
     </div>
+    <div id="weekCard"></div>
     <div class="types" id="types" role="group" aria-label="Tipo de sesión"></div>
     <div id="form"></div>
     <div class="msg" id="msg" role="status"></div>
@@ -282,10 +301,20 @@ nav.tabs button[aria-selected="true"]{color:var(--ink);box-shadow:inset 0 3px 0 
 
   <!-- HISTORIAL -->
   <section id="v-hist" hidden class="wrap">
+    <h2>Esta semana vs la anterior</h2>
+    <div id="cmp"></div>
     <h2>Mejores marcas</h2>
     <div class="prs" id="prs"></div>
     <h2>Sesiones</h2>
     <div class="hist" id="hist"></div>
+  </section>
+
+  <!-- AMIGOS -->
+  <section id="v-amigos" hidden class="wrap">
+    <h2>Competí con amigos</h2>
+    <p class="note">Creá un grupo, pasá el código y comparen sus mejores marcas en cada ejercicio. Solo se comparte tu nombre, tus pesos y cuántas veces entrenaste: nada de comidas ni notas.</p>
+    <div id="amigos"></div>
+    <div class="msg" id="msgAm" role="status"></div>
   </section>
 
   <!-- PLAN -->
@@ -315,7 +344,8 @@ nav.tabs button[aria-selected="true"]{color:var(--ink);box-shadow:inset 0 3px 0 
   <button role="tab" aria-selected="true" data-v="hoy">Hoy</button>
   <button role="tab" aria-selected="false" data-v="comidas">Comidas</button>
   <button role="tab" aria-selected="false" data-v="balance">Balance</button>
-  <button role="tab" aria-selected="false" data-v="hist">Historial</button>
+  <button role="tab" aria-selected="false" data-v="hist">Progreso</button>
+  <button role="tab" aria-selected="false" data-v="amigos">Amigos</button>
   <button role="tab" aria-selected="false" data-v="plan">Plan</button>
 </div></nav>
 
@@ -332,7 +362,7 @@ const KINDS = {strength:"Fuerza (series y reps)", cardio:"Cardio (minutos y km)"
 const SPORT = {run:"Correr", bike:"Bici", row:"Remo", swim:"Natación", other:"Otro"};
 const ACT = [[1.2,"Trabajo sentado"],[1.375,"Bastante de pie o caminando"],[1.55,"Trabajo físico"]];
 const REST = {id:"rest", name:"Descanso", short:"Descanso", kind:"rest"};
-const K = {cfg:"bitacora-cfg-v1", ses:"bitacora-sesiones-v1", meals:"bitacora-comidas-v1", prev:"bitacora-cfg-anterior"};
+const K = {grupos:"bitacora-en-grupos", cfg:"bitacora-cfg-v1", ses:"bitacora-sesiones-v1", meals:"bitacora-comidas-v1", prev:"bitacora-cfg-anterior"};
 
 const E = (n,rx,sets,kind,rest,met,bw) => ({n, rx, sets, kind, rest, met, bw:!!bw});
 const emptyPlan = () => Array.from({length:7}, () => ({t:"", h:""}));
@@ -341,7 +371,7 @@ const defaultSlots = () => [
   {k:"merienda", n:"Merienda", ideas:[]}, {k:"cena", n:"Cena", ideas:[]}];
 const emptyCfg = () => ({v:1, perfil:{nombre:"", sexo:"m", peso:null, alt:null, edad:null, act:1.2},
   types:[], plan:emptyPlan(), meals:{slots:defaultSlots(), agua:2.5, checks:[], libres:0},
-  bloque:{semanas:4, descarga:true}, notas:""});
+  bloque:{semanas:4, descarga:true}, notas:"", metas:{entrenos:null, lifts:[]}});
 
 const TEMPLATES = {
   hyrox:{label:"Hyrox", build:() => ({
@@ -354,7 +384,7 @@ const TEMPLATES = {
       {id:"fb", name:"Fuerza B · torso", short:"Fuerza B", kind:"strength", exercises:[
         E("Press de banca","4 × 6-8",4,"reps",150,5), E("Dominadas","4 × máx",4,"reps",150,5,true),
         E("Remo con barra","3 × 8",3,"reps",150,5), E("Press militar mancuernas","3 × 8-10",3,"reps",75,4),
-        E("Face pull","3 × 12",3,"reps",75,3.5), E("Bíceps","2 × 12",2,"reps",75,3.5), E("Tríceps","2 × 12",2,"reps",75,3.5)]},
+        E("Face pull","3 × 12",3,"reps",75,3.5), E("Curl de bíceps","2 × 12",2,"reps",75,3.5), E("Extensión de tríceps","2 × 12",2,"reps",75,3.5)]},
       {id:"bike", name:"Bici suave", short:"Bici", kind:"cardio", sport:"bike", rx:"60 min"},
       {id:"run", name:"Running suave", short:"Correr", kind:"cardio", sport:"run", rx:"30 min"}],
     plan:[{t:"rest",h:""},{t:"hyrox",h:"19:00"},{t:"fa",h:"18:00"},{t:"hyrox",h:"19:00"},{t:"fb",h:"18:00"},{t:"hyrox",h:"19:00"},{t:"bike",h:"Mañana"}],
@@ -451,6 +481,8 @@ function normCfg(c){
   c.meals.slots = Array.isArray(c.meals.slots) ? c.meals.slots : d.meals.slots;
   c.meals.checks = Array.isArray(c.meals.checks) ? c.meals.checks : [];
   c.bloque = {...d.bloque, ...(c.bloque||{})};
+  c.metas = {...d.metas, ...(c.metas||{})};
+  if(!Array.isArray(c.metas.lifts)) c.metas.lifts = [];
   c.types = Array.isArray(c.types) ? c.types.filter(t => t && t.id && t.id!=="rest") : [];
   c.types.forEach(t => { if(t.kind==="strength" && !Array.isArray(t.exercises)) t.exercises = []; if(t.kind==="class" && !Array.isArray(t.focos)) t.focos = []; });
   c.plan = Array.isArray(c.plan) && c.plan.length===7 ? c.plan.map(p => ({t:p?.t||"", h:p?.h||""})) : emptyPlan();
@@ -838,6 +870,14 @@ function renderEditor(){
     <button class="btn ghost small" data-act="addCheck">+ Agregar hábito</button>`);
 
   const b = cfg.bloque;
+  const mt = cfg.metas, names = allExNames();
+  h += det("metas", "Objetivos semanales", "", `
+    <div class="grid2">${fld("Entrenos por semana", inp("metas.entrenos", mt.entrenos, 'class="n" inputmode="numeric" data-t="num" placeholder="Ej: 4"'))}</div>
+    <label>Pesos a alcanzar</label>
+    ${mt.lifts.map((l,li) => `<div class="list-row">${fld("Ejercicio", sel(`metas.lifts.${li}.n`, [["","Elegí…"], ...names.map(n => [n,n])], l.n))}${fld("Kg", inp(`metas.lifts.${li}.kg`, l.kg, 'class="n" inputmode="decimal" data-t="num"'), "flex:0 0 90px")}<button class="ico" data-act="delLift" data-i="${li}" aria-label="Quitar objetivo">✕</button></div>`).join("")}
+    ${names.length ? `<button class="btn ghost small" data-act="addLift">+ Agregar peso objetivo</button>` : `<p class="note">Primero cargá rutinas de fuerza.</p>`}
+    <p class="note">Se ven en Hoy, arriba, con una barra de progreso.</p>`);
+
   h += det("bloques", "Bloques y notas", "", `
     <div class="grid2">${fld("Semanas por bloque", inp("bloque.semanas", b.semanas, 'class="n" inputmode="numeric" data-t="num"'))}</div>
     <label class="chk"><input type="checkbox" data-cf="bloque.descarga" data-t="bool"${b.descarga?" checked":""}> La última semana del bloque es de descarga</label>
@@ -876,7 +916,8 @@ function typeEditor(t, ti){
           ${fld("Series", inp(`${eb}.sets`, e.sets, 'class="n" inputmode="numeric" data-t="num"'))}
           ${fld("Se mide en", sel(`${eb}.kind`, Object.entries(MEASURE), e.kind))}
           ${fld("Descanso (seg)", inp(`${eb}.rest`, e.rest, 'class="n" inputmode="numeric" data-t="num"'))}
-          ${fld("Intensidad", sel(`${eb}.met`, INTENS, e.met), "grid-column:1/-1")}
+          ${fld("Categoría", sel(`${eb}.cat`, CATS.map(c => [c,c]), catOf(e)))}
+          ${fld("Intensidad", sel(`${eb}.met`, INTENS, e.met))}
         </div>
         <label class="chk"><input type="checkbox" data-cf="${eb}.bw" data-t="bool"${e.bw?" checked":""}> Con peso corporal (se anota el lastre)</label>
       </div>`;
@@ -896,12 +937,239 @@ function setPath(obj, path, val){
   o[ks[ks.length-1]] = val;
 }
 
+/* ---------- categorías y semana ---------- */
+const CATS = ["Pecho","Espalda","Hombros","Bíceps","Tríceps","Piernas","Glúteos","Core","Hyrox / carga","Otros"];
+const CAT_KW = [["Bíceps",/b[ií]ceps|curl(?! femoral)/i],["Tríceps",/tr[ií]ceps|fondos|press franc/i],["Hombros",/militar|hombro|elevaci[oó]n lateral|face pull|arnold/i],
+  ["Pecho",/banca|pecho|press inclinado|apertura|flexi[oó]n/i],["Espalda",/dominad|remo|jal[oó]n|pull|peso muerto(?! rumano)/i],["Glúteos",/hip thrust|gl[uú]te|puente/i],
+  ["Piernas",/sentadilla|prensa|zancada|estocada|rumano|femoral|cu[aá]driceps|gemelo|b[uú]lgara|pierna|extensi[oó]n de rodilla/i],["Core",/plancha|abdom|core|crunch|rueda/i],
+  ["Hyrox / carga",/farmer|sled|trineo|wall ?ball|burpee|sandbag|carry|kettlebell/i]];
+const catOf = e => (e && CATS.includes(e.cat)) ? e.cat : (CAT_KW.find(([,r]) => r.test(e?.n||""))?.[0] || "Otros");
+const addDays = (s,n) => { const d = parse(s); d.setDate(d.getDate()+n); return iso(d); };
+const wkStart = s => iso(weekStart(parse(s)));
+const maxKg = e => Math.max(0, ...(e.sets||[]).map(x => num(x[0])||0));
+function weekStats(ws){
+  const we = addDays(ws,6), ss = sessions.filter(s => s.kind!=="rest" && s.date>=ws && s.date<=we);
+  const ex = {}; let series = 0, kcal = 0;
+  ss.forEach(s => { kcal += s.kcal||0; (s.ex||[]).forEach(e => { series += e.sets.length; const m = maxKg(e); if(m && (!ex[e.n] || m>ex[e.n])) ex[e.n] = m; }); });
+  return {n:ss.length, series, kcal, ex};
+}
+function bestKg(name, filter){
+  let b = 0; sessions.forEach(s => { if(filter && !filter(s)) return; (s.ex||[]).forEach(e => { if(e.n===name) b = Math.max(b, maxKg(e)); }); }); return b;
+}
+const allExNames = () => [...new Set(cfg.types.flatMap(t => (t.exercises||[]).map(e => e.n)).filter(Boolean))];
+const delta = (a,b,u="") => { const d = Math.round((a-b)*10)/10; return d>0 ? `<span class="up">▲ +${fmt(d,d%1?1:0)}${u}</span>` : d<0 ? `<span class="down">▼ ${fmt(d,d%1?1:0)}${u}</span>` : `<span class="note">=</span>`; };
+function renderWeekCard(){
+  if(!cfg.types.length){ $("#weekCard").innerHTML = ""; return; }
+  const ws = wkStart(iso(new Date())), cur = weekStats(ws), prev = weekStats(addDays(ws,-7));
+  const meta = Math.round(num(cfg.metas.entrenos)||0);
+  const recs = Object.entries(cur.ex).filter(([n,kg]) => kg > bestKg(n, s => s.date < ws)).map(([n,kg]) => `${n} ${fmt(kg,kg%1?1:0)} kg`);
+  const lifts = (cfg.metas.lifts||[]).filter(l => l.n && num(l.kg));
+  $("#weekCard").innerHTML = `<div class="card wk"><div class="eyebrow">Esta semana</div>
+    <div class="tiles">
+      <div class="tile"><div class="v">${cur.n}${meta?`<small>/ ${meta}</small>`:""}</div><div class="k">entrenos · ${delta(cur.n,prev.n)}</div></div>
+      <div class="tile"><div class="v">${cur.series}</div><div class="k">series · ${delta(cur.series,prev.series)}</div></div>
+      <div class="tile"><div class="v">${recs.length}</div><div class="k">récords nuevos</div></div>
+    </div>
+    ${meta ? `<div class="meter" role="img" aria-label="${cur.n} de ${meta} entrenos"><i style="width:${Math.min(100,cur.n/meta*100)}%"></i></div>` : ""}
+    ${recs.length ? `<p class="note">🏆 ${esc(recs.join(" · "))}</p>` : ""}
+    ${lifts.map(l => { const b = bestKg(l.n), g = num(l.kg), pc = Math.min(100, b/g*100);
+      return `<div class="goal"><div class="gl"><span>${esc(l.n)}</span><b class="num">${fmt(b,b%1?1:0)} / ${fmt(g,g%1?1:0)} kg${b>=g?" ✓":""}</b></div><div class="meter"><i style="width:${pc}%"></i></div></div>`; }).join("")}
+    ${!meta && !lifts.length ? `<p class="note">Poné objetivos en Plan › Objetivos.</p>` : ""}
+  </div>`;
+}
+function renderCmp(){
+  const ws = wkStart(iso(new Date())), cur = weekStats(ws), prev = weekStats(addDays(ws,-7));
+  const names = [...new Set([...Object.keys(cur.ex), ...Object.keys(prev.ex)])];
+  const top = `<div class="tiles" style="margin-bottom:8px">
+    <div class="tile"><div class="v">${cur.n}</div><div class="k">entrenos · antes ${prev.n}</div></div>
+    <div class="tile"><div class="v">${cur.series}</div><div class="k">series · antes ${prev.series}</div></div>
+    <div class="tile"><div class="v">${fmt(cur.kcal)}</div><div class="k">kcal entreno · antes ${fmt(prev.kcal)}</div></div></div>`;
+  $("#cmp").innerHTML = top + (names.length ? `<div class="scroll"><table><thead><tr><th>Ejercicio</th><th class="r">Esta</th><th class="r">Anterior</th><th class="r">Cambio</th></tr></thead><tbody>${
+    names.map(n => { const a = cur.ex[n]||0, b = prev.ex[n]||0;
+      return `<tr><td>${esc(n)}</td><td class="r">${a?fmt(a,a%1?1:0)+" kg":"–"}</td><td class="r">${b?fmt(b,b%1?1:0)+" kg":"–"}</td><td class="r">${a&&b?delta(a,b," kg"):"–"}</td></tr>`; }).join("")
+  }</tbody></table></div>` : `<div class="empty">Cuando cargues fuerza dos semanas seguidas, acá ves cuánto subiste en cada ejercicio.</div>`);
+}
+
+/* ---------- amigos (Supabase) ---------- */
+const AM = {groups:[], sel:null, members:[], marcas:[], cat:"Todas", rel:false, busy:false, err:"", invite:""};
+let sb = null, me = null;
+const sayAm = (t,err) => { const m = $("#msgAm"); if(!m) return; m.textContent = t; m.classList.toggle("err", !!err); };
+const normCode = c => { const x = String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6); return x.length===6 ? x.slice(0,3)+"-"+x.slice(3) : x; };
+const alias = () => (cfg.perfil.alias || cfg.perfil.nombre || "").trim();
+function loadSB(){
+  if(window.supabase?.createClient) return Promise.resolve();
+  return new Promise((ok,ko) => { const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";
+    s.onload = ok; s.onerror = () => ko(new Error("lib")); document.head.appendChild(s); });
+}
+async function sbInit(){
+  if(sb && me) return;
+  if(!B.amigosUrl || !B.amigosKey) throw new Error("noconf");
+  await loadSB();
+  sb = sb || window.supabase.createClient(B.amigosUrl, B.amigosKey, {auth:{persistSession:true, storageKey:"planfit-auth"}});
+  let {data} = await sb.auth.getSession(); let session = data?.session;
+  if(!session){ const r = await sb.auth.signInAnonymously(); if(r.error) throw r.error; session = r.data.session; }
+  me = session.user.id;
+}
+function sbErr(e){
+  const m = String(e?.message || e || "");
+  if(m==="noconf") return "La sección Amigos no está configurada en esta versión.";
+  if(/anonymous/i.test(m)) return "Falta activar el ingreso anónimo en Supabase (Authentication › Allow anonymous sign-ins).";
+  if(/relation|does not exist|PGRST20|schema cache/i.test(m)) return "Faltan las tablas en Supabase: corré supabase.sql en el SQL Editor.";
+  if(m==="lib" || /fetch|network|Load failed/i.test(m)) return "No hay conexión. Probá de nuevo en un rato.";
+  return "No se pudo: " + m;
+}
+function exDef(name){ for(const t of cfg.types) for(const e of (t.exercises||[])) if(e.n===name) return e; return {n:name}; }
+function myMarks(){
+  const ws = wkStart(iso(new Date())), wk = weekStats(ws), out = {};
+  sessions.forEach(s => (s.ex||[]).forEach(e => e.sets.forEach(x => {
+    const kg = num(x[0])||0; if(!kg || !e.n) return;
+    const o = out[e.n] || (out[e.n] = {ejercicio:e.n, categoria:catOf(exDef(e.n)), mejor_kg:0, mejor_reps:null, mejor_fecha:null, semana_kg:null, semana_ini:ws, sesiones_semana:wk.n});
+    if(kg > o.mejor_kg){ o.mejor_kg = kg; o.mejor_reps = num(x[1]); o.mejor_fecha = s.date; }
+  })));
+  Object.values(out).forEach(o => { o.semana_kg = wk.ex[o.ejercicio] || null; });
+  return Object.values(out);
+}
+async function amSync(){
+  await sbInit();
+  const rows = myMarks().map(r => ({...r, user_id:me, actualizado:new Date().toISOString()}));
+  if(rows.length){ const {error} = await sb.from("marcas").upsert(rows, {onConflict:"user_id,ejercicio"}); if(error) throw error; }
+  if(alias()){ const {error} = await sb.from("miembros").update({nombre:alias(), peso:num(cfg.perfil.peso)}).eq("user_id", me); if(error) throw error; }
+}
+async function amLoadGroups(){
+  const {data, error} = await sb.from("miembros").select("grupo").eq("user_id", me); if(error) throw error;
+  const codes = (data||[]).map(r => r.grupo);
+  if(!codes.length){ AM.groups = []; lsSet(K.grupos, false); return; }
+  const r = await sb.from("grupos").select("codigo,nombre").in("codigo", codes); if(r.error) throw r.error;
+  AM.groups = r.data || []; lsSet(K.grupos, true);
+  if(!AM.groups.some(g => g.codigo===AM.sel)) AM.sel = AM.groups[0]?.codigo || null;
+}
+async function amLoadSel(){
+  AM.members = []; AM.marcas = [];
+  if(!AM.sel) return;
+  const m = await sb.from("miembros").select("user_id,nombre,peso").eq("grupo", AM.sel); if(m.error) throw m.error;
+  AM.members = m.data || [];
+  const ids = AM.members.map(x => x.user_id);
+  if(ids.length){ const r = await sb.from("marcas").select("*").in("user_id", ids); if(r.error) throw r.error; AM.marcas = r.data || []; }
+}
+async function amRun(fn, ok){
+  if(AM.busy) return; AM.busy = true; AM.err = ""; sayAm("Conectando…"); renderAmigos();
+  try { await sbInit(); await fn(); sayAm(ok||""); }
+  catch(e){ AM.err = sbErr(e); sayAm(AM.err, true); }
+  AM.busy = false; renderAmigos();
+}
+function amOpen(){
+  renderAmigos();
+  if(!B.amigosUrl){ return; }
+  amRun(async () => { await amSync(); await amLoadGroups(); await amLoadSel(); });
+}
+async function amCreate(){
+  const nombre = ($("#amNewName")?.value || "").trim() || "Mi grupo";
+  if(!alias()){ sayAm("Primero poné tu nombre.", true); return; }
+  amRun(async () => {
+    const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let code, error;
+    for(let i=0;i<5;i++){
+      code = normCode(Array.from(crypto.getRandomValues(new Uint8Array(6)), b => abc[b % abc.length]).join(""));
+      ({error} = await sb.from("grupos").insert({codigo:code, nombre:nombre.slice(0,40)}));
+      if(!error) break; if(!/duplicate|23505/.test(error.message+error.code)) throw error;
+    }
+    if(error) throw error;
+    const r = await sb.from("miembros").insert({grupo:code, user_id:me, nombre:alias(), peso:num(cfg.perfil.peso)}); if(r.error) throw r.error;
+    AM.sel = code; await amSync(); await amLoadGroups(); await amLoadSel();
+  }, "Grupo creado. Pasale el código a tus amigos.");
+}
+async function amJoin(raw){
+  const code = normCode(raw);
+  if(code.length!==7){ sayAm("El código tiene 6 letras o números, por ejemplo HX7-K2P.", true); return; }
+  if(!alias()){ sayAm("Primero poné tu nombre.", true); AM.invite = code; renderAmigos(); return; }
+  amRun(async () => {
+    const g = await sb.from("grupos").select("codigo").eq("codigo", code).maybeSingle(); if(g.error) throw g.error;
+    if(!g.data) throw new Error("No existe un grupo con el código " + code + ".");
+    const r = await sb.from("miembros").upsert({grupo:code, user_id:me, nombre:alias(), peso:num(cfg.perfil.peso)}, {onConflict:"grupo,user_id"}); if(r.error) throw r.error;
+    AM.sel = code; AM.invite = ""; await amSync(); await amLoadGroups(); await amLoadSel();
+  }, "¡Listo! Ya estás en el grupo.");
+}
+function amAct(el){
+  const a = el.dataset.am;
+  if(a==="create") return amCreate();
+  if(a==="join") return amJoin($("#amCode")?.value || AM.invite);
+  if(a==="sel"){ AM.sel = el.dataset.c; amRun(amLoadSel); return; }
+  if(a==="refresh") return amRun(async () => { await amSync(); await amLoadSel(); }, "Actualizado.");
+  if(a==="cat"){ AM.cat = el.dataset.c; renderAmigos(); return; }
+  if(a==="rel"){ AM.rel = el.dataset.c==="1"; renderAmigos(); return; }
+  if(a==="copy"){
+    const g = AM.groups.find(x => x.codigo===AM.sel); if(!g) return;
+    const txt = `Sumate a mi grupo "${g.nombre}" en ${B.nombre} para comparar lo que levantamos. Entrá acá: ${location.origin}${location.pathname}#grupo=${g.codigo} (código ${g.codigo})`;
+    navigator.clipboard?.writeText(txt).then(() => sayAm("Invitación copiada. Pegala en WhatsApp."), () => sayAm(txt));
+    if(!navigator.clipboard) sayAm(txt);
+    return;
+  }
+  if(a==="leave") return armConfirm(el, "¿Salir? Tocá de nuevo", () => amRun(async () => {
+    const r = await sb.from("miembros").delete().eq("grupo", AM.sel).eq("user_id", me); if(r.error) throw r.error;
+    AM.sel = null; await amLoadGroups(); await amLoadSel();
+  }, "Saliste del grupo."));
+}
+function renderAmigos(){
+  const box = $("#amigos"); if(!box) return;
+  if(!B.amigosUrl){ box.innerHTML = `<div class="empty">Esta versión no tiene la sección Amigos activada.</div>`; return; }
+  const wsNow = wkStart(iso(new Date()));
+  let h = `<div class="card coach">
+    ${fld("Tu nombre en los rankings", inp("perfil.alias", alias(), 'maxlength="24" placeholder="Ej: Feli"'))}
+    ${!alias() ? `<p class="note">Poné un nombre para que tus amigos sepan quién sos.</p>` : ""}
+  </div>`;
+  if(AM.invite) h += `<div class="banner"><b>Te invitaron al grupo ${esc(AM.invite)}</b><span>${alias() ? "Tocá unirte para empezar a comparar." : "Poné tu nombre arriba y después tocá unirte."}</span>
+    <div class="btns"><button class="btn small solid" data-am="join">Unirme</button></div></div>`;
+  h += `<div class="card coach"><div class="eyebrow">Tus grupos</div>
+    ${AM.groups.length ? `<div class="types">${AM.groups.map(g => `<button class="chip" data-am="sel" data-c="${esc(g.codigo)}" aria-pressed="${g.codigo===AM.sel}">${esc(g.nombre)}</button>`).join("")}</div>` : `<p class="note">${AM.busy ? "Cargando…" : "Todavía no estás en ningún grupo."}</p>`}
+    <div class="list-row">${fld("Unirme con un código", `<input id="amCode" class="n" maxlength="7" autocapitalize="characters" placeholder="HX7-K2P" value="${esc(AM.invite)}">`)}<button class="btn ghost small" data-am="join"${AM.busy?" disabled":""}>Unirme</button></div>
+    <div class="list-row">${fld("Crear un grupo nuevo", `<input id="amNewName" maxlength="40" placeholder="Ej: Los del gym">`)}<button class="btn ghost small" data-am="create"${AM.busy?" disabled":""}>Crear</button></div>
+  </div>`;
+  const g = AM.groups.find(x => x.codigo===AM.sel);
+  if(g){
+    const pes = Object.fromEntries(AM.members.map(m => [m.user_id, num(m.peso)]));
+    const nom = Object.fromEntries(AM.members.map(m => [m.user_id, m.nombre]));
+    const ses = {}; AM.marcas.forEach(r => { if(r.semana_ini===wsNow) ses[r.user_id] = Math.max(ses[r.user_id]||0, r.sesiones_semana||0); });
+    const weekRank = AM.members.map(m => ({id:m.user_id, n:ses[m.user_id]||0})).sort((a,b) => b.n-a.n);
+    h += `<div class="card coach"><div class="eyebrow">${esc(g.nombre)} · ${AM.members.length} ${AM.members.length===1?"persona":"personas"}</div>
+      <div class="code">${esc(g.codigo)}</div>
+      <div class="btns"><button class="btn ghost small" data-am="copy">Copiar invitación</button><button class="btn ghost small" data-am="refresh"${AM.busy?" disabled":""}>Actualizar</button><button class="btn ghost small danger" data-am="leave">Salir del grupo</button></div></div>
+      <h3>Entrenos esta semana</h3>
+      <table class="rank"><tbody>${weekRank.map((r,i) => `<tr class="${r.id===me?"me":""}"><td>${i+1}</td><td>${esc(nom[r.id]||"—")}</td><td class="r">${r.n}</td></tr>`).join("")}</tbody></table>`;
+    const cats = [...new Set(AM.marcas.map(r => r.categoria||"Otros"))].sort((a,b) => CATS.indexOf(a)-CATS.indexOf(b));
+    h += `<div class="types">${["Todas", ...cats].map(c => `<button class="chip" data-am="cat" data-c="${esc(c)}" aria-pressed="${c===AM.cat}">${esc(c)}</button>`).join("")}</div>
+      <div class="types"><button class="chip" data-am="rel" data-c="0" aria-pressed="${!AM.rel}">Kg levantados</button><button class="chip" data-am="rel" data-c="1" aria-pressed="${AM.rel}">Relativo a tu peso</button></div>`;
+    const byEx = {};
+    AM.marcas.filter(r => AM.cat==="Todas" || (r.categoria||"Otros")===AM.cat).forEach(r => { (byEx[r.ejercicio] = byEx[r.ejercicio] || {cat:r.categoria||"Otros", rows:{}}).rows[r.user_id] = r; });
+    const exNames = Object.keys(byEx).sort((a,b) => CATS.indexOf(byEx[a].cat)-CATS.indexOf(byEx[b].cat) || a.localeCompare(b));
+    if(!exNames.length) h += `<div class="empty">${AM.busy ? "Cargando…" : "Todavía nadie cargó pesos. Guardá una sesión de fuerza y aparecés acá."}</div>`;
+    if(AM.cat!=="Todas" && exNames.length > 1){
+      const top = AM.members.map(m => { let r = null; exNames.forEach(n => { const x = byEx[n].rows[m.user_id]; if(x && (!r || num(x.mejor_kg) > num(r.mejor_kg))) r = x; }); return {m, r}; });
+      const v = r => !r ? null : AM.rel ? (pes[r.user_id] ? num(r.mejor_kg)/pes[r.user_id] : null) : num(r.mejor_kg);
+      top.sort((a,b) => (v(b.r)??-1) - (v(a.r)??-1));
+      h += `<div><h3>Mejor en ${esc(AM.cat)} <span class="note">cualquier ejercicio</span></h3><table class="rank"><tbody>${top.map(({m,r},i) => { const x = v(r);
+        return `<tr class="${m.user_id===me?"me":""}"><td>${x==null?"":i+1}</td><td>${esc(m.nombre)}</td><td class="r">${x==null?`<span class="miss">—</span>`:(AM.rel?`${fmt(x,2)}×`:`${fmt(x,x%1?1:0)} kg`)}</td><td class="r note">${r?esc(r.ejercicio):""}</td></tr>`; }).join("")}</tbody></table></div>`;
+    }
+    h += `<div class="excat">` + exNames.map(n => {
+      const val = r => !r ? null : AM.rel ? (pes[r.user_id] ? num(r.mejor_kg)/pes[r.user_id] : null) : num(r.mejor_kg);
+      const rows = AM.members.map(m => ({m, r:byEx[n].rows[m.user_id]})).sort((a,b) => (val(b.r)??-1) - (val(a.r)??-1));
+      return `<div><h3>${esc(n)} <span class="note">${esc(byEx[n].cat)}</span></h3><table class="rank"><thead><tr><th>#</th><th>Quién</th><th class="r">Mejor</th><th class="r">Esta semana</th></tr></thead><tbody>${
+        rows.map(({m,r},i) => { const v = val(r);
+          const best = v==null ? `<span class="miss">${AM.rel && r ? "falta su peso" : "—"}</span>` : AM.rel ? `${fmt(v,2)}× su peso` : `${fmt(v,v%1?1:0)} kg${r.mejor_reps?` × ${fmt(num(r.mejor_reps))}`:""}`;
+          const wk = r && r.semana_ini===wsNow && num(r.semana_kg) ? `${fmt(num(r.semana_kg),num(r.semana_kg)%1?1:0)} kg` : `<span class="miss">—</span>`;
+          return `<tr class="${m.user_id===me?"me":""}"><td>${v==null?"":i+1}</td><td>${esc(m.nombre)}</td><td class="r">${best}</td><td class="r">${wk}</td></tr>`; }).join("")
+      }</tbody></table></div>`;
+    }).join("") + `</div>`;
+    if(AM.rel) h += `<p class="note">Relativo = kg levantados dividido el peso corporal de cada uno (lo cargan en Plan › Perfil).</p>`;
+  }
+  box.innerHTML = h;
+}
+
 /* ---------- render global ---------- */
 function renderAll(){
   renderHead(); renderWeek(); renderTypes();
   if(!document.activeElement?.closest?.("#form")) renderForm(); else updateBurn();
   if(!document.activeElement?.closest?.("#meals")) renderMeals();
-  renderBalance(); renderHist(); renderPlanRead();
+  renderBalance(); renderHist(); renderPlanRead(); renderWeekCard(); renderCmp();
 }
 function afterCfg(editor){
   saveCfg();
@@ -927,8 +1195,12 @@ function save(){
   }
   const est = currentEstimate();
   doc.kcal = est.kcal; if(t.kind==="strength") doc.min = est.min; doc.peso = peso();
+  const prs = (doc.ex||[]).map(e => { const m = maxKg(e), b = bestKg(e.n, s => s.id!==doc.id); return m && b && m>b ? `${e.n} ${fmt(m,m%1?1:0)} kg (antes ${fmt(b,b%1?1:0)})` : null; }).filter(Boolean);
   sessions = sessions.filter(x => x.id!==doc.id); sessions.push(doc);
-  if(saveSessions()) say(`Sesión guardada · ≈ ${fmt(est.kcal)} kcal.`); else say("No se pudo guardar en este navegador.", true);
+  if(!saveSessions()) say("No se pudo guardar en este navegador.", true);
+  else if(prs.length) say(`🏆 ¡Récord! ${prs.join(" · ")}`);
+  else say(`Sesión guardada · ≈ ${fmt(est.kcal)} kcal.`);
+  if(lsGet(K.grupos, false)) amSync().catch(() => {});
   renderAll();
 }
 const flash = (id) => { let t; return (txt,err) => { const m = $(id); m.textContent = txt; m.classList.toggle("err", !!err); clearTimeout(t); t = setTimeout(() => m.textContent = "", 4500); }; };
@@ -962,6 +1234,8 @@ function importObj(o){
   throw new Error("formato");
 }
 function checkHash(){
+  const g = location.hash.match(/^#grupo=([A-Za-z0-9-]{6,8})$/);
+  if(g){ AM.invite = normCode(g[1]); clearHash(); showView("amigos"); return; }
   const m = location.hash.match(/^#plan=([A-Za-z0-9_-]+)$/); if(!m) return;
   try {
     pendingShare = JSON.parse(b64d(m[1]));
@@ -1015,6 +1289,8 @@ function doAct(el){
   if(a==="exUp" && j>0){ const x = cfg.types[i].exercises; [x[j-1],x[j]] = [x[j],x[j-1]]; afterCfg(true); return; }
   if(a==="addSlot"){ cfg.meals.slots.push({k:"c"+uid(), n:"Nueva comida", ideas:[]}); afterCfg(true); return; }
   if(a==="delSlot"){ cfg.meals.slots.splice(i,1); afterCfg(true); return; }
+  if(a==="addLift"){ cfg.metas.lifts.push({n:"", kg:null}); afterCfg(true); return; }
+  if(a==="delLift"){ cfg.metas.lifts.splice(i,1); afterCfg(true); return; }
   if(a==="addCheck"){ cfg.meals.checks.push({k:"h"+uid(), n:"Nuevo hábito"}); afterCfg(true); return; }
   if(a==="delCheck"){ cfg.meals.checks.splice(i,1); afterCfg(true); return; }
   if(a==="link"){
@@ -1043,6 +1319,7 @@ function doAct(el){
 document.addEventListener("click", ev => {
   const el = ev.target.closest("button"); if(!el) return;
   if(el.dataset.act){ doAct(el); return; }
+  if(el.dataset.am){ amAct(el); return; }
   if(el.dataset.tpl){ const k = el.dataset.tpl; applyPlan({...emptyCfg(), ...TEMPLATES[k].build()}); say(`Plantilla ${TEMPLATES[k].label} cargada. Podés cambiar todo en Plan.`); return; }
   if(el.dataset.date){ state.date = el.dataset.date; state.type = planType(state.date); renderWeek(); renderTypes(); renderForm(); renderMeals(); return; }
   if(el.dataset.type){ state.type = el.dataset.type; renderTypes(); renderForm(); return; }
@@ -1082,6 +1359,7 @@ document.addEventListener("change", ev => {
     else v = v.trim();
     setPath(cfg, t.dataset.cf, v);
     afterCfg(t.hasAttribute("data-rr"));
+    if(t.dataset.cf==="perfil.alias"){ renderAmigos(); if(lsGet(K.grupos,false)) amSync().catch(() => {}); }
     return;
   }
   if(t.id==="impFile"){
@@ -1108,12 +1386,13 @@ window.addEventListener("hashchange", checkHash);
 window.addEventListener("storage", () => { cfg = normCfg(lsGet(K.cfg, cfg)); sessions = lsGet(K.ses, sessions); meals = lsGet(K.meals, meals); renderAll(); });
 function showView(v){
   state.view = v;
-  ["hoy","comidas","balance","hist","plan"].forEach(k => $("#v-"+k).hidden = k!==v);
+  ["hoy","comidas","balance","hist","amigos","plan"].forEach(k => $("#v-"+k).hidden = k!==v);
   $("#week").hidden = !(v==="hoy"||v==="comidas");
   document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.v===v));
   if(v==="comidas") renderMeals();
   if(v==="balance") renderBalance();
   if(v==="plan"){ renderPlanRead(); renderEditor(); }
+  if(v==="amigos") amOpen();
   window.scrollTo(0,0);
 }
 
