@@ -1011,6 +1011,8 @@ function loadSB(){
 const CLOUD = !!(B.amigosUrl && B.amigosKey);
 let user = null, sbReady = null, syncState = "", lastPull = 0, flushT = null, pulling = false;
 const logged = () => !!(user && !user.is_anonymous);
+const gData = () => { const u = user || {}; const id = (u.identities||[]).find(i => i.provider==="google")?.identity_data || {}; const m = u.user_metadata || {};
+  return {nombre: m.full_name || m.name || id.full_name || id.name || "", foto: m.avatar_url || m.picture || id.avatar_url || id.picture || ""}; };
 const cola = () => Object.assign({ses:{}, meals:{}, cfg:false}, lsGet(K.cola, {}));
 function dirty(kind, id){
   if(!CLOUD) return;
@@ -1127,9 +1129,9 @@ async function onUser(u){
   renderLogin();
   if(!logged()){ setSync(saveNoteText()); return; }
   if(was === user.id && lastPull) return;
-  const md = user.user_metadata || {};
-  if(!cfg.perfil.nombre && md.full_name){ cfg.perfil.nombre = md.full_name; lsSet(K.cfg, cfg); }
-  sb.from("perfiles").upsert({user_id:user.id, nombre:md.full_name || md.name || null, email:user.email || null, foto:md.avatar_url || md.picture || null}, {onConflict:"user_id"}).then(() => {}, () => {});
+  const gd = gData();
+  if(!cfg.perfil.nombre && gd.nombre){ cfg.perfil.nombre = gd.nombre; lsSet(K.cfg, cfg); }
+  sb.from("perfiles").upsert({user_id:user.id, nombre:gd.nombre || null, email:user.email || null, foto:gd.foto || null}, {onConflict:"user_id"}).then(() => {}, () => {});
   setSync("Sincronizando con tu cuenta…");
   try { await pull(); } catch(e){ setSync(sbErr(e), true); }
   try { const inv = sessionStorage.getItem("planfit-invite"); if(inv){ sessionStorage.removeItem("planfit-invite"); AM.invite = inv; showView("amigos"); } } catch(e){}
@@ -1169,8 +1171,8 @@ function renderLogin(){
 function accountBlock(){
   if(!CLOUD) return "";
   if(!logged()) return det("cuenta", "Cuenta", "Sin cuenta", `<p class="note">Entrá con Google para guardar todo en tu cuenta y usar la app en cualquier dispositivo. Lo que ya cargaste en este navegador se sube solo.</p>${gBtn()}`);
-  const md = user.user_metadata || {};
-  return det("cuenta", "Cuenta", user.email || "", `<div class="acct">${md.avatar_url ? `<img src="${esc(md.avatar_url)}" alt="" referrerpolicy="no-referrer">` : ""}<div><b>${esc(md.full_name || md.name || "")}</b><div class="note">${esc(user.email || "")}</div></div></div>
+  const gd = gData();
+  return det("cuenta", "Cuenta", user.email || "", `<div class="acct">${gd.foto ? `<img src="${esc(gd.foto)}" alt="" referrerpolicy="no-referrer">` : ""}<div><b>${esc(gd.nombre)}</b><div class="note">${esc(user.email || "")}</div></div></div>
     <p class="note" id="acctSync">${esc(syncState || saveNoteText())}</p>
     <div class="btns"><button class="btn ghost small" data-acct="sync">Sincronizar ahora</button><button class="btn ghost small danger" data-acct="logout">Cerrar sesión</button></div>
     <p class="note">Al cerrar sesión se borra la copia de este navegador; tus datos quedan en tu cuenta.</p>`);
