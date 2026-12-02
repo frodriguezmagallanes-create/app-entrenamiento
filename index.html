@@ -175,6 +175,10 @@ textarea{min-height:64px;resize:vertical}
 .empty{border:1px dashed var(--line);border-radius:8px;padding:18px;color:var(--mute);text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
 .empty b{color:var(--ink)}
 .code{font:700 28px var(--mono);letter-spacing:.08em}
+.gbtn{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font:600 15px var(--body);letter-spacing:0;text-transform:none;padding:10px 16px}
+.gbtn svg{width:20px;height:20px}
+.acct{display:flex;gap:12px;align-items:center}
+.acct img{width:44px;height:44px;border-radius:50%}
 .rank td:first-child{width:28px;color:var(--mute);font-family:var(--mono)}
 .rank tr.me td{font-weight:700}
 .rank tr.me td:nth-child(2)::after{content:" · vos";font-weight:500;color:var(--signal)}
@@ -264,11 +268,12 @@ nav.tabs button[aria-selected="true"]{color:var(--ink);box-shadow:inset 0 3px 0 
     <div class="bar">
       <div class="field" style="flex:1 1 150px"><label for="fDate">Fecha</label><input type="date" id="fDate"></div>
     </div>
+    <div id="loginCard"></div>
     <div id="weekCard"></div>
     <div class="types" id="types" role="group" aria-label="Tipo de sesión"></div>
     <div id="form"></div>
     <div class="msg" id="msg" role="status"></div>
-    <p class="note">Se guarda en este navegador. Para no perder nada, bajá una copia de seguridad desde Plan cada tanto.</p>
+    <p class="note" id="saveNote">Se guarda en este navegador.</p>
   </section>
 
   <!-- COMIDAS -->
@@ -362,7 +367,7 @@ const KINDS = {strength:"Fuerza (series y reps)", cardio:"Cardio (minutos y km)"
 const SPORT = {run:"Correr", bike:"Bici", row:"Remo", swim:"Natación", other:"Otro"};
 const ACT = [[1.2,"Trabajo sentado"],[1.375,"Bastante de pie o caminando"],[1.55,"Trabajo físico"]];
 const REST = {id:"rest", name:"Descanso", short:"Descanso", kind:"rest"};
-const K = {grupos:"bitacora-en-grupos", cfg:"bitacora-cfg-v1", ses:"bitacora-sesiones-v1", meals:"bitacora-comidas-v1", prev:"bitacora-cfg-anterior"};
+const K = {cola:"bitacora-sync-cola", subidos:"bitacora-sync-ids", grupos:"bitacora-en-grupos", cfg:"bitacora-cfg-v1", ses:"bitacora-sesiones-v1", meals:"bitacora-comidas-v1", prev:"bitacora-cfg-anterior"};
 
 const E = (n,rx,sets,kind,rest,met,bw) => ({n, rx, sets, kind, rest, met, bw:!!bw});
 const emptyPlan = () => Array.from({length:7}, () => ({t:"", h:""}));
@@ -488,7 +493,7 @@ function normCfg(c){
   c.plan = Array.isArray(c.plan) && c.plan.length===7 ? c.plan.map(p => ({t:p?.t||"", h:p?.h||""})) : emptyPlan();
   return c;
 }
-function saveCfg(){ if(!lsSet(K.cfg, cfg)) sayPlan("No se pudo guardar en este navegador.", true); }
+function saveCfg(){ cfg.ts = Date.now(); if(!lsSet(K.cfg, cfg)) sayPlan("No se pudo guardar en este navegador.", true); dirty("cfg"); }
 function saveSessions(){ return lsSet(K.ses, sessions); }
 function saveMeals(){ return lsSet(K.meals, meals); }
 const typeById = id => id==="rest" ? REST : cfg.types.find(t => t.id===id) || null;
@@ -748,7 +753,7 @@ function readMeal(k){
 function saveMeal(si){
   const s = cfg.meals.slots[si]; if(!s) return;
   const doc = mealDoc(state.date); doc.m = doc.m || {};
-  doc.m[s.k] = readMeal(s.k);
+  doc.m[s.k] = readMeal(s.k); doc.ts = Date.now(); dirty("meals", state.date);
   if(!doc.m[s.k].t && doc.m[s.k].kcal==null) delete doc.m[s.k];
   meals[state.date] = doc;
   const ok = saveMeals();
@@ -756,7 +761,7 @@ function saveMeal(si){
   renderMeals(); renderBalance();
 }
 function saveDayFlag(mut){
-  const doc = mealDoc(state.date); mut(doc); meals[state.date] = doc;
+  const doc = mealDoc(state.date); mut(doc); doc.ts = Date.now(); meals[state.date] = doc; dirty("meals", state.date);
   if(!saveMeals()) sayFood("No se pudo guardar en este navegador.", true);
   renderMeals(); renderBalance();
 }
@@ -838,7 +843,7 @@ const det = (key, title, sub, body) => `<details class="cfg" data-key="${key}"${
 
 function renderEditor(){
   const p = cfg.perfil;
-  let h = det("perfil", "Perfil", p.nombre || "", `
+  let h = accountBlock() + det("perfil", "Perfil", p.nombre || "", `
     <div class="grid2">
       ${fld("Nombre", inp("perfil.nombre", p.nombre, 'placeholder="Opcional"'))}
       ${fld("Sexo", sel("perfil.sexo", [["m","Masculino"],["f","Femenino"]], p.sexo))}
@@ -1002,18 +1007,185 @@ function loadSB(){
     s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";
     s.onload = ok; s.onerror = () => ko(new Error("lib")); document.head.appendChild(s); });
 }
+/* ---------- cuenta con Google y sincronización ---------- */
+const CLOUD = !!(B.amigosUrl && B.amigosKey);
+let user = null, sbReady = null, syncState = "", lastPull = 0, flushT = null, pulling = false;
+const logged = () => !!(user && !user.is_anonymous);
+const cola = () => Object.assign({ses:{}, meals:{}, cfg:false}, lsGet(K.cola, {}));
+function dirty(kind, id){
+  if(!CLOUD) return;
+  const q = cola(); if(kind==="cfg") q.cfg = true; else q[kind][id] = 1;
+  lsSet(K.cola, q); clearTimeout(flushT); flushT = setTimeout(() => flush().catch(() => {}), 1200);
+}
+function dirtyAll(){ sessions.forEach(x => dirty("ses", x.id)); Object.keys(meals).forEach(d => dirty("meals", d)); dirty("cfg"); }
+function sbClient(){
+  if(!CLOUD) return Promise.reject(new Error("noconf"));
+  return sbReady || (sbReady = loadSB().then(() => {
+    sb = window.supabase.createClient(B.amigosUrl, B.amigosKey, {auth:{persistSession:true, storageKey:"planfit-auth", detectSessionInUrl:true, flowType:"implicit"}});
+    return sb;
+  }).catch(e => { sbReady = null; throw e; }));
+}
 async function sbInit(){
-  if(sb && me) return;
-  if(!B.amigosUrl || !B.amigosKey) throw new Error("noconf");
-  await loadSB();
-  sb = sb || window.supabase.createClient(B.amigosUrl, B.amigosKey, {auth:{persistSession:true, storageKey:"planfit-auth"}});
-  let {data} = await sb.auth.getSession(); let session = data?.session;
-  if(!session){ const r = await sb.auth.signInAnonymously(); if(r.error) throw r.error; session = r.data.session; }
-  me = session.user.id;
+  await sbClient();
+  if(!user){ const {data} = await sb.auth.getSession(); user = data?.session?.user || null; }
+  if(!logged()) throw new Error("login");
+  me = user.id;
+}
+const here = () => location.origin + location.pathname;
+async function googleLogin(){
+  try {
+    await sbClient();
+    try { if(AM.invite) sessionStorage.setItem("planfit-invite", AM.invite); } catch(e){}
+    const {data} = await sb.auth.getSession();
+    const r = data?.session?.user?.is_anonymous
+      ? await sb.auth.linkIdentity({provider:"google", options:{redirectTo:here()}})
+      : await sb.auth.signInWithOAuth({provider:"google", options:{redirectTo:here(), queryParams:{prompt:"select_account"}}});
+    if(r.error) throw r.error;
+  } catch(e){ setSync(sbErr(e), true); }
+}
+async function logout(){
+  try { await flush(); } catch(e){}
+  try { await sb?.auth.signOut(); } catch(e){}
+  [K.cfg, K.ses, K.meals, K.cola, K.subidos, K.grupos].forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
+  location.replace(here());
+}
+function setSync(t, err){ syncState = t; const n = $("#saveNote"); if(n){ n.textContent = t; n.classList.toggle("err", !!err); n.style.color = err ? "var(--signal)" : ""; } const c = $("#acctSync"); if(c) c.textContent = t; }
+function saveNoteText(){
+  if(!CLOUD) return "Se guarda en este navegador. Bajá una copia de seguridad desde Plan cada tanto.";
+  if(!logged()) return "Se guarda solo en este navegador. Entrá con Google para tenerlo en todos tus dispositivos.";
+  const q = cola(), pend = Object.keys(q.ses).length + Object.keys(q.meals).length + (q.cfg?1:0);
+  return pend ? (navigator.onLine===false ? "Sin conexión: se sube cuando vuelva internet." : "Guardando en tu cuenta…") : `Guardado en tu cuenta (${user.email||"Google"}).`;
+}
+async function flush(){
+  if(!logged()) return;
+  const q = cola(), sub = new Set(lsGet(K.subidos, []));
+  const sIds = Object.keys(q.ses), mIds = Object.keys(q.meals);
+  if(!sIds.length && !mIds.length && !q.cfg){ setSync(saveNoteText()); return; }
+  const upS = sessions.filter(x => q.ses[x.id]).map(x => ({user_id:user.id, id:x.id, fecha:x.date, data:x, actualizado:new Date(x.ts||Date.now()).toISOString()}));
+  const delS = sIds.filter(id => !sessions.some(x => x.id===id));
+  const upM = mIds.filter(d => meals[d]).map(d => ({user_id:user.id, fecha:d, data:meals[d], actualizado:new Date(meals[d].ts||Date.now()).toISOString()}));
+  const delM = mIds.filter(d => !meals[d]);
+  const ck = e => { if(e) throw e; };
+  if(upS.length) ck((await sb.from("sesiones").upsert(upS, {onConflict:"user_id,id"})).error);
+  if(delS.length) ck((await sb.from("sesiones").delete().eq("user_id", user.id).in("id", delS)).error);
+  if(upM.length) ck((await sb.from("comidas").upsert(upM, {onConflict:"user_id,fecha"})).error);
+  if(delM.length) ck((await sb.from("comidas").delete().eq("user_id", user.id).in("fecha", delM)).error);
+  if(q.cfg) ck((await sb.from("datos").upsert({user_id:user.id, cfg, actualizado:new Date(cfg.ts||Date.now()).toISOString()}, {onConflict:"user_id"})).error);
+  upS.forEach(r => sub.add("s:"+r.id)); delS.forEach(id => sub.delete("s:"+id));
+  upM.forEach(r => sub.add("m:"+r.fecha)); delM.forEach(d => sub.delete("m:"+d));
+  lsSet(K.subidos, [...sub]);
+  const q2 = cola(); sIds.forEach(id => delete q2.ses[id]); mIds.forEach(d => delete q2.meals[d]); if(q.cfg) q2.cfg = false; lsSet(K.cola, q2);
+  if(lsGet(K.grupos, false)) amSync().catch(() => {});
+  setSync(saveNoteText());
+}
+async function pull(){
+  if(!logged() || pulling) return; pulling = true;
+  try {
+    const [d, ss, cc] = await Promise.all([
+      sb.from("datos").select("cfg").eq("user_id", user.id).maybeSingle(),
+      sb.from("sesiones").select("id,data").eq("user_id", user.id),
+      sb.from("comidas").select("fecha,data").eq("user_id", user.id)]);
+    [d, ss, cc].forEach(r => { if(r.error) throw r.error; });
+    const sub = new Set(lsGet(K.subidos, [])), q = cola();
+    // sesiones
+    const remS = new Map((ss.data||[]).map(r => [r.id, r.data]));
+    const next = [];
+    sessions.forEach(x => {
+      const r = remS.get(x.id);
+      if(r){ next.push((r.ts||0) > (x.ts||0) && !q.ses[x.id] ? r : x); if((x.ts||0) > (r.ts||0)) q.ses[x.id] = 1; remS.delete(x.id); }
+      else if(sub.has("s:"+x.id) && !q.ses[x.id]) { /* se borró en otro dispositivo */ }
+      else { next.push(x); q.ses[x.id] = 1; }
+    });
+    remS.forEach((r, id) => { if(!(q.ses[id] && !sessions.some(x => x.id===id))) next.push(r); });
+    sessions = next;
+    // comidas
+    const remM = Object.fromEntries((cc.data||[]).map(r => [r.fecha, r.data]));
+    const nm = {};
+    Object.entries(meals).forEach(([k,v]) => {
+      const r = remM[k];
+      if(r){ nm[k] = (r.ts||0) > (v.ts||0) && !q.meals[k] ? r : v; if((v.ts||0) > (r.ts||0)) q.meals[k] = 1; delete remM[k]; }
+      else if(sub.has("m:"+k) && !q.meals[k]) {}
+      else { nm[k] = v; q.meals[k] = 1; }
+    });
+    Object.entries(remM).forEach(([k,v]) => { if(!q.meals[k]) nm[k] = v; });
+    meals = nm;
+    // plan y perfil
+    const rc = d.data?.cfg;
+    if(rc && (!cfg.types.length || (rc.ts||0) > (cfg.ts||0)) && !q.cfg){ cfg = normCfg(rc); lsSet(K.cfg, cfg); }
+    else if(cfg.types.length || cfg.perfil.peso) q.cfg = true;
+    const all = new Set([...sessions.map(x => "s:"+x.id), ...Object.keys(meals).map(k => "m:"+k)]);
+    lsSet(K.subidos, [...sub].filter(k => all.has(k)).concat((ss.data||[]).map(r => "s:"+r.id).filter(k => all.has(k)), (cc.data||[]).map(r => "m:"+r.fecha).filter(k => all.has(k))));
+    lsSet(K.cola, q); lsSet(K.ses, sessions); lsSet(K.meals, meals);
+    lastPull = Date.now();
+    if(!state.type || !typeById(state.type)) state.type = planType(state.date);
+    renderAll(); if(state.view==="plan") renderEditor();
+    await flush();
+  } finally { pulling = false; }
+}
+async function onUser(u){
+  const was = user?.id; user = u || null; me = logged() ? user.id : null;
+  renderLogin();
+  if(!logged()){ setSync(saveNoteText()); return; }
+  if(was === user.id && lastPull) return;
+  const md = user.user_metadata || {};
+  if(!cfg.perfil.nombre && md.full_name){ cfg.perfil.nombre = md.full_name; lsSet(K.cfg, cfg); }
+  sb.from("perfiles").upsert({user_id:user.id, nombre:md.full_name || md.name || null, email:user.email || null, foto:md.avatar_url || md.picture || null}, {onConflict:"user_id"}).then(() => {}, () => {});
+  setSync("Sincronizando con tu cuenta…");
+  try { await pull(); } catch(e){ setSync(sbErr(e), true); }
+  try { const inv = sessionStorage.getItem("planfit-invite"); if(inv){ sessionStorage.removeItem("planfit-invite"); AM.invite = inv; showView("amigos"); } } catch(e){}
+}
+async function cloudStart(){
+  if(!CLOUD){ setSync(saveNoteText()); return; }
+  const qs = new URLSearchParams(location.search + "&" + location.hash.replace(/^#/,""));
+  const errCode = qs.get("error_code") || "", errDesc = qs.get("error_description") || "";
+  try {
+    await sbClient();
+    if(errCode || errDesc){
+      try { history.replaceState(null, "", here()); } catch(e){}
+      if(/identity_already_exists|already linked|already exists/i.test(errCode + errDesc)){
+        await sb.auth.signOut().catch(() => {});
+        await sb.auth.signInWithOAuth({provider:"google", options:{redirectTo:here()}});
+        return;
+      }
+      setSync("No se pudo entrar con Google: " + errDesc.replace(/\+/g," "), true);
+    }
+    const {data} = await sb.auth.getSession();
+    await onUser(data?.session?.user);
+    sb.auth.onAuthStateChange((ev, sess) => { if(ev==="SIGNED_IN" || ev==="SIGNED_OUT" || ev==="USER_UPDATED") onUser(sess?.user); });
+  } catch(e){ setSync(saveNoteText()); }
+}
+document.addEventListener("visibilitychange", () => { if(document.visibilityState==="visible" && logged() && Date.now()-lastPull > 20000) pull().catch(() => {}); });
+window.addEventListener("online", () => { if(logged()) flush().then(pull).catch(() => {}); });
+const gBtn = (txt="Entrar con Google") => `<button class="btn gbtn" data-acct="login"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>${txt}</button>`;
+function renderLogin(){
+  const box = $("#loginCard"); if(!box) return;
+  let hide = false; try { hide = sessionStorage.getItem("planfit-nologin")==="1"; } catch(e){}
+  box.innerHTML = CLOUD && !logged() && !hide ? `<div class="card coach"><b>Guardá todo en tu cuenta</b>
+    <span class="note">Entrá con Google y vas a ver tu plan, tus sesiones y tus grupos en el celu y en cualquier compu. Lo que ya cargaste acá se sube solo.</span>
+    <div class="btns">${gBtn()}<button class="btn ghost small" data-acct="later">Ahora no</button></div></div>` : "";
+  if(state.view==="amigos") renderAmigos();
+  if(state.view==="plan") renderEditor();
+}
+function accountBlock(){
+  if(!CLOUD) return "";
+  if(!logged()) return det("cuenta", "Cuenta", "Sin cuenta", `<p class="note">Entrá con Google para guardar todo en tu cuenta y usar la app en cualquier dispositivo. Lo que ya cargaste en este navegador se sube solo.</p>${gBtn()}`);
+  const md = user.user_metadata || {};
+  return det("cuenta", "Cuenta", user.email || "", `<div class="acct">${md.avatar_url ? `<img src="${esc(md.avatar_url)}" alt="" referrerpolicy="no-referrer">` : ""}<div><b>${esc(md.full_name || md.name || "")}</b><div class="note">${esc(user.email || "")}</div></div></div>
+    <p class="note" id="acctSync">${esc(syncState || saveNoteText())}</p>
+    <div class="btns"><button class="btn ghost small" data-acct="sync">Sincronizar ahora</button><button class="btn ghost small danger" data-acct="logout">Cerrar sesión</button></div>
+    <p class="note">Al cerrar sesión se borra la copia de este navegador; tus datos quedan en tu cuenta.</p>`);
+}
+function acctAct(el){
+  const a = el.dataset.acct;
+  if(a==="login") return googleLogin();
+  if(a==="later"){ try { sessionStorage.setItem("planfit-nologin","1"); } catch(e){} renderLogin(); return; }
+  if(a==="sync"){ setSync("Sincronizando…"); pull().catch(e => setSync(sbErr(e), true)); return; }
+  if(a==="logout") return armConfirm(el, "¿Cerrar sesión? Tocá de nuevo", logout);
 }
 function sbErr(e){
   const m = String(e?.message || e || "");
   if(m==="noconf") return "La sección Amigos no está configurada en esta versión.";
+  if(m==="login") return "Entrá con Google para usar esta sección.";
   if(/anonymous/i.test(m)) return "Falta activar el ingreso anónimo en Supabase (Authentication › Allow anonymous sign-ins).";
   if(/relation|does not exist|PGRST20|schema cache/i.test(m)) return "Faltan las tablas en Supabase: corré supabase.sql en el SQL Editor.";
   if(m==="lib" || /fetch|network|Load failed/i.test(m)) return "No hay conexión. Probá de nuevo en un rato.";
@@ -1060,7 +1232,7 @@ async function amRun(fn, ok){
 }
 function amOpen(){
   renderAmigos();
-  if(!B.amigosUrl){ return; }
+  if(!B.amigosUrl || !logged()){ return; }
   amRun(async () => { await amSync(); await amLoadGroups(); await amLoadSel(); });
 }
 async function amCreate(){
@@ -1112,6 +1284,7 @@ function amAct(el){
 function renderAmigos(){
   const box = $("#amigos"); if(!box) return;
   if(!B.amigosUrl){ box.innerHTML = `<div class="empty">Esta versión no tiene la sección Amigos activada.</div>`; return; }
+  if(!logged()){ box.innerHTML = `<div class="card coach"><b>Entrá con Google para competir con amigos</b><span class="note">Así tus grupos y tus marcas te siguen en todos tus dispositivos.</span>${AM.invite ? `<span class="note">Te invitaron al grupo <b>${esc(AM.invite)}</b>: después de entrar te unís con un toque.</span>` : ""}${gBtn()}</div>`; return; }
   const wsNow = wkStart(iso(new Date()));
   let h = `<div class="card coach">
     ${fld("Tu nombre en los rankings", inp("perfil.alias", alias(), 'maxlength="24" placeholder="Ej: Feli"'))}
@@ -1196,7 +1369,7 @@ function save(){
   const est = currentEstimate();
   doc.kcal = est.kcal; if(t.kind==="strength") doc.min = est.min; doc.peso = peso();
   const prs = (doc.ex||[]).map(e => { const m = maxKg(e), b = bestKg(e.n, s => s.id!==doc.id); return m && b && m>b ? `${e.n} ${fmt(m,m%1?1:0)} kg (antes ${fmt(b,b%1?1:0)})` : null; }).filter(Boolean);
-  sessions = sessions.filter(x => x.id!==doc.id); sessions.push(doc);
+  sessions = sessions.filter(x => x.id!==doc.id); sessions.push(doc); dirty("ses", doc.id);
   if(!saveSessions()) say("No se pudo guardar en este navegador.", true);
   else if(prs.length) say(`🏆 ¡Récord! ${prs.join(" · ")}`);
   else say(`Sesión guardada · ≈ ${fmt(est.kcal)} kcal.`);
@@ -1225,7 +1398,7 @@ function importObj(o){
   if(!o || typeof o!=="object") throw new Error("formato");
   if(Array.isArray(o.sessions) && o.cfg){
     lsSet(K.prev, cfg);
-    cfg = normCfg(o.cfg); sessions = o.sessions; meals = o.meals || {};
+    dirtyAll(); cfg = normCfg(o.cfg); sessions = o.sessions; meals = o.meals || {}; dirtyAll();
     saveCfg(); saveSessions(); saveMeals();
     state.type = planType(state.date); renderAll(); renderEditor();
     return "Copia de seguridad restaurada.";
@@ -1311,7 +1484,7 @@ function doAct(el){
     const k = $("#tplSel").value; applyPlan({...emptyCfg(), ...TEMPLATES[k].build()}); sayPlan(`Plantilla ${TEMPLATES[k].label} cargada. Cambiala a tu gusto.`);
   });
   if(a==="wipe") return armConfirm(el, "Se borra todo. Tocá de nuevo", () => {
-    cfg = emptyCfg(); sessions = []; meals = {};
+    dirtyAll(); cfg = emptyCfg(); sessions = []; meals = {};
     saveCfg(); saveSessions(); saveMeals(); state.type = null;
     renderAll(); renderEditor(); sayPlan("Listo, la bitácora quedó vacía.");
   });
@@ -1320,6 +1493,7 @@ document.addEventListener("click", ev => {
   const el = ev.target.closest("button"); if(!el) return;
   if(el.dataset.act){ doAct(el); return; }
   if(el.dataset.am){ amAct(el); return; }
+  if(el.dataset.acct){ acctAct(el); return; }
   if(el.dataset.tpl){ const k = el.dataset.tpl; applyPlan({...emptyCfg(), ...TEMPLATES[k].build()}); say(`Plantilla ${TEMPLATES[k].label} cargada. Podés cambiar todo en Plan.`); return; }
   if(el.dataset.date){ state.date = el.dataset.date; state.type = planType(state.date); renderWeek(); renderTypes(); renderForm(); renderMeals(); return; }
   if(el.dataset.type){ state.type = el.dataset.type; renderTypes(); renderForm(); return; }
@@ -1344,7 +1518,7 @@ document.addEventListener("click", ev => {
   if(el.dataset.chk){ const k = el.dataset.chk; saveDayFlag(d => { d.chk = d.chk||{}; d.chk[k] = !d.chk[k]; }); return; }
   if(el.dataset.fuera){ saveDayFlag(d => { d.fuera = !d.fuera; }); return; }
   if(el.dataset.open){ const s = sessions.find(x => x.id===el.dataset.open); if(s){ state.date = s.date; state.type = s.type; showView("hoy"); renderForm(); renderTypes(); renderWeek(); } return; }
-  if(el.dataset.del){ const id = el.dataset.del; armConfirm(el, "¿Seguro? Tocá de nuevo", () => { sessions = sessions.filter(x => x.id!==id); saveSessions(); renderAll(); }); return; }
+  if(el.dataset.del){ const id = el.dataset.del; armConfirm(el, "¿Seguro? Tocá de nuevo", () => { sessions = sessions.filter(x => x.id!==id); saveSessions(); dirty("ses", id); renderAll(); }); return; }
   if(el.dataset.v){ showView(el.dataset.v); }
 });
 document.addEventListener("input", ev => { if(ev.target.closest("#form")) updateBurn(); });
@@ -1401,6 +1575,7 @@ applyBrand();
 renderAll();
 renderEditor();
 checkHash();
+cloudStart();
 }
 </script>
 </body>
