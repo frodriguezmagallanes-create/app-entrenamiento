@@ -634,6 +634,8 @@ body.wk-on .timer{display:none!important}
 .grank .eyebrow{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 
 /* niveles: bloqueos y ventana para mejorar */
+.trial{display:flex;align-items:center;gap:10px;width:100%;border:0;cursor:pointer;text-align:left;background:var(--accsoft);color:var(--ink);border-radius:18px;padding:12px 14px;font:500 14px var(--body)}
+.trial .ic{color:var(--signal)}.trial .tl{margin-left:auto;font:800 13px var(--body);color:var(--signal);white-space:nowrap}
 .lock{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:var(--panel);border-radius:22px;box-shadow:var(--shadow);padding:16px;border:1.5px dashed color-mix(in srgb,var(--signal) 40%,transparent)}
 .lock .lk{width:42px;height:42px;border-radius:14px;background:var(--accsoft);color:var(--signal);display:grid;place-items:center;flex:none}
 .lock .lt{flex:1 1 180px}.lock b{font:800 15px var(--body);display:block}.lock small{font:500 13px var(--body);color:var(--mute)}
@@ -688,6 +690,7 @@ header.top h1{font-size:26px;white-space:nowrap;overflow:hidden;text-overflow:el
   <!-- HOY -->
   <section id="v-hoy" class="wrap">
     <div id="loginCard"></div>
+    <div id="trialBox"></div>
     <div id="todayHero"></div>
     <div id="weekCard"></div>
     <div class="datebar"><label for="fDate">Otro día</label><input type="date" id="fDate"></div>
@@ -2210,6 +2213,14 @@ async function coAct(el){
    El nivel lo decide la base de datos (mi_nivel): pago propio, o todo incluido (Pro) para alumnos de un entrenador o socios de un gimnasio.
    Sin base de datos (versión propia de un entrenador) todo queda abierto. */
 const NIV = {gratis:0, plus:1, pro:2}, NIVN = {gratis:"Gratis", plus:"Plus", pro:"Pro"};
+const PRUEBA_DIAS = 3;   // días de Pro gratis al crear la cuenta (tiene que coincidir con supabase-niveles.sql)
+/* días de prueba que le quedan (0 si no está en prueba o si tiene Pro por otro motivo) */
+function pruebaRestante(){
+  const p = RL.perfil; if(!CLOUD || !logged() || !p?.creado || nivel()!=="pro" || isAdmin() || isCoach() || RL.coach || RL.gym?.vigente) return 0;
+  if(p.nivel==="pro" && (!p.nivel_vence || p.nivel_vence >= iso(new Date()))) return 0;
+  const fin = new Date(p.creado).getTime() + PRUEBA_DIAS*864e5, ms = fin - Date.now();
+  return ms > 0 ? Math.ceil(ms/864e5) : 0;
+}
 const NIV_ITEMS = {
   gratis:["Registrar entrenos y comidas","Modo entrenamiento guiado","Récords y comparación semanal","1 grupo de amigos","Ranking de tu gimnasio"],
   plus:["Calcular comidas escribiendo: «2 huevos y una tostada»","Código de barras y Mis alimentos","Gráfico de 8 semanas y mapa del cuerpo","Balance de calorías de 7 días","Grupos ilimitados y duelos 1 contra 1"],
@@ -2264,14 +2275,17 @@ async function avisarPago(n, per){
 function nivelBlock(){
   if(!CLOUD || !logged()) return "";
   const n = nivel(), me = RL.perfil || {}, incl = !isAdmin() && !isCoach() && (RL.coach || RL.gym?.vigente);
-  const porQue = isAdmin() ? "Sos el administrador." : isCoach() ? "Incluido con tu cuenta de entrenador." : incl ? `Todo incluido por ${RL.coach ? "entrenar con " + esc(RL.coachName || RL.coach.marca) : "ser socio de " + esc(RL.gym.nombre)}.`
+  const pr = pruebaRestante();
+  const porQue = pr ? `Estás probando Pro gratis: te ${pr===1?"queda 1 día":`quedan ${pr} días`}. Después pasás a Gratis, salvo que elijas Plus o Pro.` : isAdmin() ? "Sos el administrador." : isCoach() ? "Incluido con tu cuenta de entrenador." : incl ? `Todo incluido por ${RL.coach ? "entrenar con " + esc(RL.coachName || RL.coach.marca) : "ser socio de " + esc(RL.gym.nombre)}.`
     : me.nivel===n && n!=="gratis" && me.nivel_vence ? `Pagado hasta el ${esc(fmtDate(me.nivel_vence))}.` : "";
   const ped = RL.pedido?.estado==="pendiente" ? `<p class="note">Avisaste que pagaste <b>${NIVN[RL.pedido.nivel]}</b>: lo activamos en el día.</p>` : "";
   return det("nivel", "Tu plan de la app", NIVN[n], `<div class="nivnow"><span class="nb nb-${n}">${NIVN[n]}</span><span class="note">${porQue || (n==="gratis" ? "Tenés lo básico. Con Plus o Pro sumás cosas extra." : "")}</span></div>
     <ul class="nivl">${NIV_ITEMS[n==="gratis" ? "gratis" : n].map(t => `<li>${IC("check","xs")}${t}</li>`).join("")}</ul>${ped}
-    ${n!=="pro" ? `<button class="btn ghost small" data-up="${n==="gratis"?"plus":"pro"}">${n==="gratis" ? "Ver Plus y Pro" : "Pasar a Pro"}</button>` : ""}`);
+    ${n!=="pro" || pr ? `<button class="btn ghost small" data-up="${n==="plus"?"pro":"plus"}">${n==="plus" ? "Pasar a Pro" : "Ver Plus y Pro"}</button>` : ""}`);
 }
 function applyNivelUI(){
+  const pr = pruebaRestante(), lc = $("#trialBox");
+  if(lc){ lc.innerHTML = ""; if(pr) lc.insertAdjacentHTML("beforeend", `<button class="trial" data-up="plus" data-what="Tu prueba de Pro">${IC("sparkles","sm")}<span><b>Probás Pro gratis</b> · te ${pr===1?"queda 1 día":`quedan ${pr} días`}</span><span class="tl">Ver planes</span></button>`); }
   const s = $("#watchBox summary small"); if(s) s.innerHTML = (tiene("pro") ? "" : `<b class="nb nb-pro">Pro</b> `) + "Garmin · Apple Watch · Samsung";
 }
 // ---- administrador: pagos de alumnos ----
