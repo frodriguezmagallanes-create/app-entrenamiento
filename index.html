@@ -2207,7 +2207,7 @@ async function coAct(el){
 
 
 /* ---------- niveles para alumnos: Gratis, Plus y Pro ----------
-   El nivel lo decide la base de datos (mi_nivel): pago propio, o Plus incluido por entrenador/gimnasio.
+   El nivel lo decide la base de datos (mi_nivel): pago propio, o todo incluido (Pro) para alumnos de un entrenador o socios de un gimnasio.
    Sin base de datos (versión propia de un entrenador) todo queda abierto. */
 const NIV = {gratis:0, plus:1, pro:2}, NIVN = {gratis:"Gratis", plus:"Plus", pro:"Pro"};
 const NIV_ITEMS = {
@@ -2233,7 +2233,7 @@ function upsell(n, what){
 function renderUpsell(){
   const o = $("#upsell"); if(!o) return;
   const anual = UP.per==="anual", meses = 12 - (num(B0.pagos?.mesesRegalo) || 0);
-  const why = RL.coach || RL.gym?.vigente ? "" : `<p class="note">¿Entrenás con un entrenador o en un gimnasio que usa ${esc(B0.nombre)}? Pedile su código: <b>tenés Plus incluido</b>.</p>`;
+  const why = RL.coach || RL.gym?.vigente ? "" : `<p class="note">¿Entrenás con un entrenador o en un gimnasio que usa ${esc(B0.nombre)}? Pedile su código: <b>tenés todo incluido, sin pagar nada</b>.</p>`;
   const card = n => { const p = precioNiv(n), m = anual ? Math.round(p*meses/12/100)*100 : p, link = pago(n, UP.per), cur = nivel()===n;
     return `<div class="upc${n===UP.want?" rec":""}"><div class="row"><b class="D">${NIVN[n]}</b>${n===UP.want && !cur ? `<span class="tag">Para esto</span>` : ""}${cur ? `<span class="tag">Tu plan</span>` : ""}</div>
       ${p ? `<div class="upr"><b class="num">${plata(m)}</b><span>/ mes</span></div><div class="sv">${anual ? `${plata(p*meses)} por año: ${12-meses} meses de regalo` : ""}</div>` : ""}
@@ -2263,8 +2263,8 @@ async function avisarPago(n, per){
 }
 function nivelBlock(){
   if(!CLOUD || !logged()) return "";
-  const n = nivel(), me = RL.perfil || {}, incl = n==="plus" && me.nivel!=="plus" && (RL.coach || RL.gym?.vigente);
-  const porQue = isAdmin() ? "Sos el administrador." : isCoach() ? "Incluido con tu cuenta de entrenador." : incl ? `Incluido por ${RL.coach ? "entrenar con " + esc(RL.coachName || RL.coach.marca) : "ser socio de " + esc(RL.gym.nombre)}.`
+  const n = nivel(), me = RL.perfil || {}, incl = !isAdmin() && !isCoach() && (RL.coach || RL.gym?.vigente);
+  const porQue = isAdmin() ? "Sos el administrador." : isCoach() ? "Incluido con tu cuenta de entrenador." : incl ? `Todo incluido por ${RL.coach ? "entrenar con " + esc(RL.coachName || RL.coach.marca) : "ser socio de " + esc(RL.gym.nombre)}.`
     : me.nivel===n && n!=="gratis" && me.nivel_vence ? `Pagado hasta el ${esc(fmtDate(me.nivel_vence))}.` : "";
   const ped = RL.pedido?.estado==="pendiente" ? `<p class="note">Avisaste que pagaste <b>${NIVN[RL.pedido.nivel]}</b>: lo activamos en el día.</p>` : "";
   return det("nivel", "Tu plan de la app", NIVN[n], `<div class="nivnow"><span class="nb nb-${n}">${NIVN[n]}</span><span class="note">${porQue || (n==="gratis" ? "Tenés lo básico. Con Plus o Pro sumás cosas extra." : "")}</span></div>
