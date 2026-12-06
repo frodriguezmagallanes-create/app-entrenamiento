@@ -654,6 +654,15 @@ body.wk-on .timer{display:none!important}
 .ups-h{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}.ups-h h2{font-size:30px;margin-top:4px}
 .upg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:520px){.upg{grid-template-columns:1fr}}
+.upts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.upt{background:var(--panel);border:0;border-radius:20px;box-shadow:var(--shadow);padding:14px;text-align:left;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:box-shadow .2s ease-out,transform .12s ease-out}
+.upt:active{transform:scale(.97)}
+.upt.on{box-shadow:0 0 0 2px var(--signal),var(--glow)}
+.upt-h{display:flex;align-items:center;justify-content:space-between;gap:6px}.upt-h .D{font:800 22px var(--display);text-transform:uppercase}
+.upt .tag{background:var(--signal);color:#fff;font:800 9.5px var(--body);text-transform:uppercase;letter-spacing:.04em;padding:3px 7px;border-radius:999px;white-space:nowrap}
+.upt-p{font:600 12.5px var(--body);color:var(--mute)}.upt-p b{font-size:20px;color:var(--ink);letter-spacing:-.02em}
+.upw{display:flex;gap:6px;align-items:center;color:var(--warn,#f5a524)}
+.upc .row .note{margin-left:auto}
 .upc{background:var(--panel);border-radius:22px;box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:10px}
 .upc.rec{box-shadow:0 0 0 2px var(--signal),var(--glow)}
 .upc .row{display:flex;align-items:center;gap:8px}.upc .row .D{font:800 24px var(--display);text-transform:uppercase}
@@ -2237,24 +2246,27 @@ function lockCard(n, title, sub){
   return `<div class="lock"><span class="lk">${IC("sparkles")}</span><div class="lt"><b>${title}</b><small>${sub}</small></div><button class="btn main small" data-up="${n}" data-what="${esc(title)}">Desbloquear con ${NIVN[n]}</button></div>`;
 }
 function upsell(n, what){
-  UP.want = n || "plus"; UP.what = what || "";
+  UP.want = n || "plus"; UP.pick = UP.want; UP.what = what || "";
   let o = $("#upsell"); if(!o){ o = document.createElement("div"); o.id = "upsell"; o.className = "upsell"; o.setAttribute("role","dialog"); o.setAttribute("aria-modal","true"); o.setAttribute("aria-label","Planes Plus y Pro"); document.body.appendChild(o); }
   renderUpsell(); requestAnimationFrame(() => o.classList.add("on"));
 }
+function nivelPago(){ const me = RL.perfil || {}; return me.nivel && me.nivel!=="gratis" && me.nivel_vence && me.nivel_vence >= iso(new Date()) ? me.nivel : null; }
 function renderUpsell(){
   const o = $("#upsell"); if(!o) return;
-  const anual = UP.per==="anual", meses = 12 - (num(B0.pagos?.mesesRegalo) || 0);
+  const anual = UP.per==="anual", meses = 12 - (num(B0.pagos?.mesesRegalo) || 0), pk = UP.pick || UP.want || "plus";
   const why = RL.coach || RL.gym?.vigente ? "" : `<p class="note">¿Entrenás con un entrenador o en un gimnasio que usa ${esc(B0.nombre)}? Pedile su código: <b>tenés todo incluido, sin pagar nada</b>.</p>`;
-  const card = n => { const p = precioNiv(n), m = anual ? Math.round(p*meses/12/100)*100 : p, link = pago(n, UP.per), cur = nivel()===n;
-    return `<div class="upc${n===UP.want?" rec":""}"><div class="row"><b class="D">${NIVN[n]}</b>${n===UP.want && !cur ? `<span class="tag">Para esto</span>` : ""}${cur ? `<span class="tag">Tu plan</span>` : ""}</div>
-      ${p ? `<div class="upr"><b class="num">${plata(m)}</b><span>/ mes</span></div><div class="sv">${anual ? `${plata(p*meses)} por año: ${12-meses} meses de regalo` : ""}</div>` : ""}
-      <ul>${NIV_ITEMS[n].map(t => `<li>${IC("check","xs")}${t}</li>`).join("")}</ul>
-      ${cur ? "" : !logged() ? `<p class="note">Entrá con Google para mejorar tu plan.</p>` : link
-        ? `<a class="btn main" href="${esc(link)}" target="_blank" rel="noopener" data-up-go="${n}">Pagar con Mercado Pago</a><button class="btn ghost small" data-up-paid="${n}">Ya pagué, activalo</button>`
-        : `<a class="btn main" href="${esc(contactoPago(n))}" target="_blank" rel="noopener">Quiero ${NIVN[n]}</a>`}</div>`; };
-  o.innerHTML = `<div class="ups-in"><div class="ups-h"><div><div class="eyebrow">${UP.what ? esc(UP.what) + " es de " + NIVN[UP.want] : "Mejorá tu plan"}</div><h2>Entrená con todo</h2></div><button class="rbtn" data-up-close aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+  const mes = n => { const p = precioNiv(n); return anual ? Math.round(p*meses/12/100)*100 : p; };
+  const tile = n => `<button class="upt${n===pk?" on":""}" data-up-pick="${n}" aria-pressed="${n===pk}"><span class="upt-h"><b class="D">${NIVN[n]}</b>${nivelPago()===n ? `<span class="tag">Tu plan</span>` : n===UP.want && UP.what ? `<span class="tag">Para esto</span>` : ""}</span><span class="upt-p"><b class="num">${plata(mes(n))}</b> / mes</span></button>`;
+  const p = precioNiv(pk), link = pago(pk, UP.per), cur = nivelPago()===pk;
+  const falta = UP.what && UP.want==="pro" && pk==="plus" ? `<p class="note upw">${IC("lock","xs")} ${esc(UP.what)} no viene en Plus: es de Pro.</p>` : "";
+  const cta = !logged() ? `<p class="note">Entrá con Google para mejorar tu plan.</p>` : link
+    ? `<a class="btn main" href="${esc(link)}" target="_blank" rel="noopener" data-up-go="${pk}">${cur ? "Renovar " : "Pagar "}${NIVN[pk]} con Mercado Pago</a><button class="btn ghost small" data-up-paid="${pk}">Ya pagué ${NIVN[pk]}, activalo</button>`
+    : `<a class="btn main" href="${esc(contactoPago(pk))}" target="_blank" rel="noopener">Quiero ${NIVN[pk]}</a>`;
+  o.innerHTML = `<div class="ups-in"><div class="ups-h"><div><div class="eyebrow">${UP.what ? esc(UP.what) + " es de " + NIVN[UP.want] : "Mejorá tu plan"}</div><h2>Elegí tu plan</h2></div><button class="rbtn" data-up-close aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+    <div class="upts" role="group" aria-label="Plan">${tile("plus")}${tile("pro")}</div>
     ${B0.pagos?.mesesRegalo ? `<div class="seg${anual?" r":""}" role="group" aria-label="Forma de pago"><button data-up-per="mensual" aria-pressed="${!anual}">Mensual</button><button data-up-per="anual" aria-pressed="${anual}">Anual · ${B0.pagos.mesesRegalo} meses gratis</button></div>` : ""}
-    <div class="upg">${card("plus")}${card("pro")}</div>${why}
+    <div class="upc"><div class="row"><b class="D">${NIVN[pk]}</b><span class="note">${anual ? `${plata(p*meses)} por año` : `${plata(p)} por mes`}</span></div>
+      <ul>${NIV_ITEMS[pk].map(t => `<li>${IC("check","xs")}${t}</li>`).join("")}</ul>${falta}${cta}</div>${why}
     ${RL.pedido?.estado==="pendiente" ? `<p class="note">Ya nos avisaste que pagaste ${NIVN[RL.pedido.nivel]} (${esc(RL.pedido.periodo)}). Lo activamos en el día.</p>` : ""}
     ${!logged() ? gBtn() : ""}</div>`;
 }
@@ -2281,7 +2293,7 @@ function nivelBlock(){
   const ped = RL.pedido?.estado==="pendiente" ? `<p class="note">Avisaste que pagaste <b>${NIVN[RL.pedido.nivel]}</b>: lo activamos en el día.</p>` : "";
   return det("nivel", "Tu plan de la app", NIVN[n], `<div class="nivnow"><span class="nb nb-${n}">${NIVN[n]}</span><span class="note">${porQue || (n==="gratis" ? "Tenés lo básico. Con Plus o Pro sumás cosas extra." : "")}</span></div>
     <ul class="nivl">${NIV_ITEMS[n==="gratis" ? "gratis" : n].map(t => `<li>${IC("check","xs")}${t}</li>`).join("")}</ul>${ped}
-    ${n!=="pro" || pr ? `<button class="btn ghost small" data-up="${n==="plus"?"pro":"plus"}">${n==="plus" ? "Pasar a Pro" : "Ver Plus y Pro"}</button>` : ""}`);
+    ${incl || isCoach() ? "" : `<button class="btn ghost small" data-up="${nivelPago()==="plus" ? "pro" : "plus"}">${nivelPago() ? "Cambiar o renovar plan" : "Ver Plus y Pro"}</button>`}`);
 }
 function applyNivelUI(){
   const pr = pruebaRestante(), lc = $("#trialBox");
@@ -2326,6 +2338,7 @@ document.addEventListener("click", ev => {
   const t = ev.target;
   const up = t.closest("[data-up]"); if(up){ upsell(up.dataset.up, up.dataset.what || ""); return; }
   if(t.closest("[data-up-close]") || t.id==="upsell"){ closeUpsell(); return; }
+  const pick = t.closest("[data-up-pick]"); if(pick){ UP.pick = pick.dataset.upPick; renderUpsell(); return; }
   const per = t.closest("[data-up-per]"); if(per){ UP.per = per.dataset.upPer; renderUpsell(); return; }
   const paid = t.closest("[data-up-paid]"); if(paid){ avisarPago(paid.dataset.upPaid, UP.per); return; }
   const nv = t.closest("[data-nv]"); if(nv){ nvAct(nv); return; }
