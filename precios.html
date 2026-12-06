@@ -133,7 +133,7 @@ footer{padding:36px 0 50px;text-align:center;font:500 13px Inter;color:var(--mut
 
   <section id="alumnos">
     <h2 class="D t">¿Entrenás por tu cuenta?</h2>
-    <p class="mute" style="margin:-6px 0 16px">Empezá gratis. Si entrenás con un entrenador o en un gimnasio que usa la app, <b style="color:var(--ink)">tenés Plus incluido</b>.</p>
+    <p class="mute" style="margin:-6px 0 16px">Empezá gratis. Si entrenás con un entrenador o en un gimnasio que usa la app, <b style="color:var(--ink)">tenés todo incluido sin pagar nada</b>: lo cubre tu entrenador o tu gimnasio.</p>
     <div class="plans" id="plansAl"></div>
   </section>
 
@@ -159,9 +159,9 @@ const P = window.PRECIOS, $ = s => document.querySelector(s);
 const money = n => "$ " + Math.round(n).toLocaleString("es-AR");
 let bill = "mensual", first = true, gl = 1;
 const PLANES = [
-  {id:"entrenador", ico:"dumbbell", nombre:"Entrenador", para:"Para arrancar con tus alumnos.", items:["Hasta 15 alumnos","Planes ilimitados: biblioteca y personalizados","Seguimiento serie por serie y récords","Comentarios con cada alumno","La app con el nombre de tu marca","Tus alumnos tienen Plus gratis"]},
+  {id:"entrenador", ico:"dumbbell", nombre:"Entrenador", para:"Para arrancar con tus alumnos.", items:["Hasta 15 alumnos","Planes ilimitados: biblioteca y personalizados","Seguimiento serie por serie y récords","Comentarios con cada alumno","La app con el nombre de tu marca","Tus alumnos tienen la app completa gratis"]},
   {id:"pro", ico:"palette", nombre:"Pro", para:"Para entrenadores que quieren crecer con su propia app.", star:true, items:["Hasta 50 alumnos","Todo lo del plan Entrenador","Tu logo y tus colores en la app","Tu WhatsApp e Instagram adentro de la app","Ayuda para cargar tus planes"]},
-  {id:"gimnasio", ico:"building", nombre:"Gimnasio", para:"Para gimnasios, boxes y estudios. Elegí según cuántos socios tenés.", items:["Tus socios tienen Plus gratis","Ranking semanal entre socios","Panel del dueño: quién entrena y quién dejó de venir","Logo y colores del gimnasio","Códigos para socios y para entrenadores"]}
+  {id:"gimnasio", ico:"building", nombre:"Gimnasio", para:"Para gimnasios, boxes y estudios. Elegí según cuántos socios tenés.", items:["Tus socios tienen la app completa gratis","Ranking semanal entre socios","Panel del dueño: quién entrena y quién dejó de venir","Logo y colores del gimnasio","Códigos para socios y para entrenadores"]}
 ];
 function contacto(plan){
   const txt = encodeURIComponent(`Hola! Quiero el plan ${plan} (${bill}) de ${P.marca}.`);
@@ -210,7 +210,7 @@ function renderAl(){
   }).join("");
 }
 const FAQ = [
-  ["¿Mis alumnos tienen que pagar?", "No. Tus alumnos y los socios de tu gimnasio tienen Plus incluido mientras tu plan esté al día. Solo pagan quienes entrenan por su cuenta y quieren Plus o Pro."],
+  ["¿Mis alumnos tienen que pagar?", "No. Tus alumnos y los socios de tu gimnasio tienen la app completa (todo lo de Pro) incluida mientras tu plan esté al día, sin ningún cargo extra. Plus y Pro son solo para quienes entrenan por su cuenta."],
   ["¿Cómo pago?", "Con Mercado Pago, con tarjeta o dinero en cuenta. Se debita solo cada mes (o una vez por año en el plan anual) y lo cancelás cuando quieras desde tu cuenta de Mercado Pago."],
   ["¿Qué pasa si dejo de pagar?", "Tus planes y tus alumnos quedan guardados. Ellos siguen usando la app para registrar sus entrenos; vos dejás de ver el panel hasta que renueves, y al renovar aparece todo como estaba."],
   ["¿Hay que descargar algo?", "Por ahora se usa desde el navegador del celular y se puede agregar a la pantalla de inicio como una app. Muy pronto también va a estar en App Store y Google Play."],
