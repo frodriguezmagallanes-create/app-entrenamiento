@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Planes y precios · PlanFit</title>
+<meta name="description" content="PlanFit para entrenadores y gimnasios: planes, rutinas, seguimiento de alumnos y ranking entre socios. Gratis para alumnos.">
+<script>try{var t=JSON.parse(localStorage.getItem("planfit-tema"));if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@700;800;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@700;800&display=swap">
+<script>
+/* =====================================================================
+   EDITÁ ACÁ: precios, links de Mercado Pago y contacto.
+   · precio: lo que se cobra por mes, en pesos.
+   · mp: pegá el link del plan de suscripción de Mercado Pago (mensual y anual).
+     Si lo dejás vacío, el botón abre un mensaje por WhatsApp o Instagram.
+   ===================================================================== */
+window.PRECIOS = {
+  marca: "PlanFit",
+  app: "./",                       // dónde está la app
+  whatsapp: "",                    // ej: "5491112345678" (sin + ni espacios)
+  instagram: "planfit.ar",
+  pruebaDias: 7,                   // 0 = sin prueba gratis
+  descuentoAnual: 2,               // meses de regalo si paga el año
+  planes: {
+    entrenador: { precio: 12000, mp: { mensual: "", anual: "" } },
+    pro:        { precio: 22000, mp: { mensual: "", anual: "" } },
+    // Para alumnos que entrenan por su cuenta (los mismos precios y links que en index.html › pagos)
+    alumnoPlus: { precio: 2900,  mp: { mensual: "", anual: "" } },
+    alumnoPro:  { precio: 4900,  mp: { mensual: "", anual: "" } },
+    // El gimnasio paga según cuántos socios tiene
+    gimnasio: { niveles: [
+      { id: "S", nombre: "Chico",   socios: 100, entrenadores: 3,  precio: 65000,  mp: { mensual: "", anual: "" } },
+      { id: "M", nombre: "Mediano", socios: 300, entrenadores: 8,  precio: 99000,  mp: { mensual: "", anual: "" } },
+      { id: "L", nombre: "Grande",  socios: 800, entrenadores: 20, precio: 179000, mp: { mensual: "", anual: "" } }
+    ] }
+  }
+};
+</script>
+<style>
+:root{--bg:#F2F2F5;--panel:#fff;--ink:#0E0E10;--mute:#6C6C74;--line:rgba(0,0,0,.07);--soft:#EDEDF1;--signal:#E85A10;--ok:#16A456;--shadow:0 1px 2px rgba(0,0,0,.04),0 0 0 1px var(--line);--glow:0 10px 26px rgba(232,90,16,.3);--hero:radial-gradient(120% 90% at 100% 0%,rgba(232,90,16,.55),transparent 55%),#0E0E10;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#09090B;--panel:#141417;--ink:#F5F5F6;--mute:#8C8C94;--line:rgba(255,255,255,.07);--soft:#222228;--signal:#FF6A1F;--ok:#30D07B;--shadow:0 0 0 1px var(--line);--glow:0 10px 30px rgba(255,106,31,.38);--hero:radial-gradient(120% 90% at 100% 0%,rgba(255,106,31,.5),transparent 55%),linear-gradient(180deg,#19191D,#121215);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#09090B;--panel:#141417;--ink:#F5F5F6;--mute:#8C8C94;--line:rgba(255,255,255,.07);--soft:#222228;--signal:#FF6A1F;--ok:#30D07B;--shadow:0 0 0 1px var(--line);--glow:0 10px 30px rgba(255,106,31,.38);--hero:radial-gradient(120% 90% at 100% 0%,rgba(255,106,31,.5),transparent 55%),linear-gradient(180deg,#19191D,#121215);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.w{max-width:1080px;margin:0 auto;padding:0 18px}
+.D{font-family:Jost,"Arial Narrow",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:-.015em;line-height:.95;margin:0}
+.mute{color:var(--mute)}
+nav.top{display:flex;align-items:center;gap:12px;padding:16px 0}
+.logo{width:38px;height:38px;border-radius:12px;background:var(--signal);display:grid;place-items:center;color:#fff;font:900 15px Jost}
+.brand{font:900 20px Jost;letter-spacing:-.01em}
+nav.top .sp{flex:1}
+.lnk{font:700 14px Inter;text-decoration:none;padding:10px 14px;border-radius:999px;background:var(--soft)}
+header.hero{background:var(--hero);color:#fff;border-radius:32px;padding:44px 26px 34px;margin-top:6px;position:relative;overflow:hidden}
+header.hero h1{font-size:clamp(40px,8vw,72px);max-width:12ch}
+header.hero p{font:500 17px/1.5 Inter;opacity:.82;max-width:54ch;margin:16px 0 0}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.12);font:700 13px Inter;margin-bottom:18px}
+.bill{display:flex;justify-content:center;margin:26px 0 18px}
+.seg{display:flex;background:var(--soft);border-radius:16px;padding:4px;position:relative}
+.seg button{border:0;background:none;height:40px;padding:0 18px;border-radius:12px;font:700 14px Inter;color:var(--mute);cursor:pointer;position:relative;z-index:1;display:flex;align-items:center;gap:8px}
+.seg button[aria-pressed="true"]{color:var(--ink)}
+.seg .hl{position:absolute;top:4px;bottom:4px;left:4px;border-radius:12px;background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.12);transition:transform .3s cubic-bezier(.23,1,.32,1),width .3s cubic-bezier(.23,1,.32,1)}
+.seg small{font:800 11px Inter;color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent);padding:3px 7px;border-radius:999px}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:stretch}
+@media (max-width:860px){.plans{grid-template-columns:1fr}}
+.plan{background:var(--panel);border-radius:26px;box-shadow:var(--shadow);padding:24px 22px;display:flex;flex-direction:column;gap:14px;position:relative}
+.plan.star{background:var(--hero);color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.plan.star .mute{color:rgba(255,255,255,.7)}
+.plan .tag{position:absolute;top:18px;right:18px;font:800 11px Inter;letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:var(--signal);color:#fff}
+.plan .ico{width:46px;height:46px;border-radius:15px;background:color-mix(in srgb,var(--signal) 14%,transparent);color:var(--signal);display:grid;place-items:center}
+.plan.star .ico{background:rgba(255,255,255,.12);color:#fff}
+.plan h2{font-size:30px}
+.plan .for{font:500 14px/1.45 Inter;margin:-6px 0 0}
+.price{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.price b{font:800 40px "JetBrains Mono",monospace;letter-spacing:-.04em}
+.price span{font:600 14px Inter}
+.price s{font:600 14px Inter;opacity:.6}
+.save{font:700 13px Inter;color:var(--ok);min-height:18px}
+.plan.star .save{color:#7CF0AE}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--soft);padding:4px;border-radius:16px}
+.lv button{border:0;background:none;border-radius:12px;padding:8px 4px;cursor:pointer;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:1px;transition:background-color .2s,color .2s}
+.lv button b{font:800 14px Inter}.lv button small{font:600 11px Inter}
+.lv button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.plan ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;flex:1}
+.plan li{display:flex;gap:10px;font:500 15px/1.4 Inter}
+.plan li .ic{width:18px;height:18px;color:var(--ok);margin-top:2px;stroke-width:3}
+.plan.star li .ic{color:#7CF0AE}
+.cta{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;border-radius:999px;font:800 16px Inter;text-decoration:none;border:0;cursor:pointer;background:var(--soft);color:var(--ink);transition:transform .16s cubic-bezier(.23,1,.32,1)}
+.cta:active{transform:scale(.97)}
+.cta.main{background:var(--signal);color:#fff;box-shadow:var(--glow)}
+.plan.star .cta{background:#fff;color:#0E0E10;box-shadow:none}
+.fine{font:500 12.5px Inter;text-align:center;margin:-4px 0 0}
+section{margin-top:44px}
+section h2.t{font-size:clamp(28px,5vw,40px);margin-bottom:16px}
+.free{display:flex;gap:16px;align-items:center;background:var(--panel);border-radius:24px;box-shadow:var(--shadow);padding:20px}
+.free .ico{width:52px;height:52px;border-radius:16px;background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok);display:grid;place-items:center;flex:none}
+.free b{font:800 18px Inter;display:block}
+.tbl{background:var(--panel);border-radius:24px;box-shadow:var(--shadow);overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+@media (max-width:560px){th,td{padding:11px 8px;font-size:12.5px}th{font-size:11px;letter-spacing:0}}
+th,td{padding:13px 14px;text-align:center;border-bottom:1px solid var(--line);font:500 14px Inter}
+th{font:800 13px Inter;text-transform:uppercase;letter-spacing:.04em}
+td:first-child,th:first-child{text-align:left}
+tr:last-child td{border:0}
+td .ic{width:18px;height:18px;color:var(--ok);stroke-width:3;vertical-align:middle}
+td .no{color:var(--mute)}
+.faq{display:flex;flex-direction:column;gap:10px}
+details{background:var(--panel);border-radius:20px;box-shadow:var(--shadow)}
+summary{list-style:none;cursor:pointer;padding:18px 20px;font:700 16px Inter;display:flex;justify-content:space-between;gap:12px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary .ic{transition:transform .25s cubic-bezier(.23,1,.32,1);color:var(--mute)}
+details[open] summary .ic{transform:rotate(180deg)}
+details p{margin:0;padding:0 20px 18px;color:var(--mute);font:500 15px/1.55 Inter}
+.final{background:var(--hero);color:#fff;border-radius:32px;padding:36px 26px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.final h2{font-size:clamp(30px,6vw,52px)}
+.final .cta{background:#fff;color:#0E0E10;padding:0 26px}
+footer{padding:36px 0 50px;text-align:center;font:500 13px Inter;color:var(--mute)}
+.in{animation:in .5s cubic-bezier(.23,1,.32,1) both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="w">
+  <nav class="top"><span class="logo" id="lg">PF</span><span class="brand" id="bn">PlanFit</span><span class="sp"></span><a class="lnk" id="toApp" href="./">Abrir la app</a></nav>
+  <header class="hero in">
+    <span class="pill"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></svg> <span id="trialPill">Probalo gratis</span></span>
+    <h1 class="D">Tus alumnos entrenan mejor. Vos trabajás menos.</h1>
+    <p>Armá planes, seguí a cada alumno serie por serie, escribiles y dejá que compitan entre ellos. Con tu marca, en su celular. Para tus alumnos es gratis.</p>
+  </header>
+
+  <div class="bill"><div class="seg" role="group" aria-label="Forma de pago"><span class="hl" aria-hidden="true"></span><button aria-pressed="true" data-bill="mensual">Mensual</button><button aria-pressed="false" data-bill="anual">Anual <small id="saveTag"></small></button></div></div>
+
+  <div class="plans" id="plans"></div>
+
+  <section id="alumnos">
+    <h2 class="D t">¿Entrenás por tu cuenta?</h2>
+    <p class="mute" style="margin:-6px 0 16px">Empezá gratis. Si entrenás con un entrenador o en un gimnasio que usa la app, <b style="color:var(--ink)">tenés Plus incluido</b>.</p>
+    <div class="plans" id="plansAl"></div>
+  </section>
+
+  <section>
+    <h2 class="D t">Comparalos</h2>
+    <div class="tbl"><table id="cmp"></table></div>
+  </section>
+
+  <section>
+    <h2 class="D t">Preguntas frecuentes</h2>
+    <div class="faq" id="faq"></div>
+  </section>
+
+  <section>
+    <div class="final"><h2 class="D">¿Lo charlamos?</h2><p style="margin:0;opacity:.82;max-width:46ch">Te mostramos la app en 10 minutos y te ayudamos a cargar tus primeros planes.</p><a class="cta" id="talk" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></svg> Escribinos</a></div>
+  </section>
+  <footer><span id="ft">PlanFit</span> · <a href="privacidad.html">Privacidad</a></footer>
+</div>
+<script>
+const ICO = {"check": "<path d=\"M20 6 9 17l-5-5\" />", "dumbbell": "<path d=\"M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z\" /> <path d=\"m2.5 21.5 1.4-1.4\" /> <path d=\"m20.1 3.9 1.4-1.4\" /> <path d=\"M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z\" /> <path d=\"m9.6 14.4 4.8-4.8\" />", "palette": "<path d=\"M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z\" /> <circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\" /> <circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\" /> <circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\" /> <circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />", "building": "<path d=\"M12 10h.01\" /> <path d=\"M12 14h.01\" /> <path d=\"M12 6h.01\" /> <path d=\"M16 10h.01\" /> <path d=\"M16 14h.01\" /> <path d=\"M16 6h.01\" /> <path d=\"M8 10h.01\" /> <path d=\"M8 14h.01\" /> <path d=\"M8 6h.01\" /> <path d=\"M9 22v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3\" /> <rect x=\"4\" y=\"2\" width=\"16\" height=\"20\" rx=\"2\" />", "chevron-down": "<path d=\"m6 9 6 6 6-6\" />", "smartphone": "<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\" /> <path d=\"M12 18h.01\" />", "sparkles": "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\" /> <path d=\"M20 2v4\" /> <path d=\"M22 4h-4\" /> <circle cx=\"4\" cy=\"20\" r=\"2\" />", "trophy": "<path d=\"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2\" /> <path d=\"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2\" /> <path d=\"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3\" /> <path d=\"M4 22h16\" /> <path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\" /> <path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\" />"};
+const I = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICO[n]||""}</svg>`;
+const P = window.PRECIOS, $ = s => document.querySelector(s);
+const money = n => "$ " + Math.round(n).toLocaleString("es-AR");
+let bill = "mensual", first = true, gl = 1;
+const PLANES = [
+  {id:"entrenador", ico:"dumbbell", nombre:"Entrenador", para:"Para arrancar con tus alumnos.", items:["Hasta 15 alumnos","Planes ilimitados: biblioteca y personalizados","Seguimiento serie por serie y récords","Comentarios con cada alumno","La app con el nombre de tu marca","Tus alumnos tienen Plus gratis"]},
+  {id:"pro", ico:"palette", nombre:"Pro", para:"Para entrenadores que quieren crecer con su propia app.", star:true, items:["Hasta 50 alumnos","Todo lo del plan Entrenador","Tu logo y tus colores en la app","Tu WhatsApp e Instagram adentro de la app","Ayuda para cargar tus planes"]},
+  {id:"gimnasio", ico:"building", nombre:"Gimnasio", para:"Para gimnasios, boxes y estudios. Elegí según cuántos socios tenés.", items:["Tus socios tienen Plus gratis","Ranking semanal entre socios","Panel del dueño: quién entrena y quién dejó de venir","Logo y colores del gimnasio","Códigos para socios y para entrenadores"]}
+];
+function contacto(plan){
+  const txt = encodeURIComponent(`Hola! Quiero el plan ${plan} (${bill}) de ${P.marca}.`);
+  if(P.whatsapp) return `https://wa.me/${String(P.whatsapp).replace(/\D/g,"")}?text=${txt}`;
+  return `https://ig.me/m/${String(P.instagram||"").replace(/^@/,"")}`;
+}
+function render(){
+  const anual = bill==="anual", meses = 12 - (P.descuentoAnual||0);
+  $("#plans").innerHTML = PLANES.map((p,i) => {
+    const G = P.planes.gimnasio.niveles, lv = G[Math.min(gl, G.length-1)];
+    const c = p.id==="gimnasio" ? lv : P.planes[p.id], mes = anual ? Math.round(c.precio*meses/12/100)*100 : c.precio, link = c.mp?.[bill];
+    return `<article class="plan${p.star?" star":""}${first?" in":""}" style="animation-delay:${.05*i}s">${p.star?`<span class="tag">El más elegido</span>`:""}
+      <span class="ico">${I(p.ico)}</span><h2 class="D">${p.nombre}</h2><p class="for mute">${p.para}</p>
+      <div class="price"><b>${money(mes)}</b><span class="mute">/ mes${p.id==="gimnasio"?" por sede":""}</span>${anual?`<s>${money(c.precio)}</s>`:""}</div>
+      <div class="save">${anual ? `Pagás ${money(c.precio*meses)} por año: ${P.descuentoAnual} meses de regalo` : ""}</div>
+      ${p.id==="gimnasio" ? `<div class="lv" role="group" aria-label="Tamaño del gimnasio">${G.map((x,j) => `<button data-lv="${j}" aria-pressed="${j===gl}"><b>${x.nombre}</b><small>hasta ${x.socios}</small></button>`).join("")}</div>` : ""}
+      <ul>${(p.id==="gimnasio" ? [`Hasta <b>${lv.socios} socios</b>`, `Hasta <b>${lv.entrenadores} entrenadores</b>, sin pagar aparte`, ...p.items] : p.items).map(t => `<li>${I("check")}<span>${t}</span></li>`).join("")}</ul>
+      ${p.id==="gimnasio" ? `<p class="fine mute" style="margin:0;text-align:left">¿Más de ${G[G.length-1].socios} socios o varias sedes? Te armamos un plan a medida.</p>` : ""}
+      <a class="cta${p.star?"":" main"}" href="${link || contacto(p.id==="gimnasio" ? `Gimnasio ${lv.nombre} (hasta ${lv.socios} socios)` : p.nombre)}" target="_blank" rel="noopener">${P.pruebaDias && p.id!=="gimnasio" ? `Probar ${P.pruebaDias} días gratis` : p.id==="gimnasio" ? "Quiero una demo" : "Empezar"}</a>
+      <p class="fine mute">${link ? "Pago seguro con Mercado Pago · cancelás cuando quieras" : "Te respondemos en el día"}</p></article>`;
+  }).join("");
+  const Y = I("check"), N = `<span class="no">—</span>`;
+  const G2 = P.planes.gimnasio.niveles;
+  const rows = [["Alumnos o socios","15","50",`${G2[0].socios} a ${G2[G2.length-1].socios}`],["Entrenadores","1","1",`${G2[0].entrenadores} a ${G2[G2.length-1].entrenadores}`],["Planes y seguimiento",Y,Y,Y],["Modo entrenamiento guiado",Y,Y,Y],["Comentarios con alumnos",Y,Y,Y],["Nombre de tu marca",Y,Y,Y],["Logo y colores propios",N,Y,Y],["Ranking entre socios",N,N,Y],["Panel del dueño",N,N,Y]];
+  $("#cmp").innerHTML = `<thead><tr><th></th>${PLANES.map(p => `<th>${p.nombre}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c,i) => i ? `<td>${c}</td>` : `<td><b>${c}</b></td>`).join("")}</tr>`).join("")}</tbody>`;
+  first = false; renderAl();
+  const seg = document.querySelector(".seg"), on = seg.querySelector('[aria-pressed="true"]'), hl = seg.querySelector(".hl");
+  hl.style.width = on.offsetWidth + "px"; hl.style.transform = `translateX(${on.offsetLeft - 4}px)`;
+}
+const AL = [
+  {id:"gratis", ico:"smartphone", nombre:"Gratis", para:"Lo básico para registrar todo.", items:["Registrar entrenos y comidas","Modo entrenamiento guiado","Récords y comparación semanal","1 grupo de amigos","Ranking de tu gimnasio"]},
+  {id:"alumnoPlus", ico:"sparkles", nombre:"Plus", para:"Para ver tu progreso de verdad.", star:true, items:["Todo lo de Gratis","Calcular comidas escribiendo: «2 huevos y una tostada»","Código de barras y Mis alimentos","Gráfico de 8 semanas y mapa del cuerpo","Balance de calorías de 7 días","Grupos ilimitados y duelos 1 contra 1"]},
+  {id:"alumnoPro", ico:"trophy", nombre:"Pro", para:"Para los que van en serio.", items:["Todo lo de Plus","Importar del reloj: Garmin, Apple Watch, Samsung","Bloques de entrenamiento con semana de descarga","Pesos objetivo con barra de progreso"]}
+];
+function renderAl(){
+  const anual = bill==="anual", meses = 12 - (P.descuentoAnual||0);
+  $("#plansAl").innerHTML = AL.map(p => {
+    const c = P.planes[p.id], precio = c?.precio || 0, mes = anual ? Math.round(precio*meses/12/100)*100 : precio, link = c?.mp?.[bill];
+    return `<article class="plan${p.star?" star":""}">${p.star?`<span class="tag">Recomendado</span>`:""}
+      <span class="ico">${I(p.ico)}</span><h2 class="D">${p.nombre}</h2><p class="for mute">${p.para}</p>
+      <div class="price"><b>${precio ? money(mes) : "$ 0"}</b><span class="mute">${precio ? "/ mes" : "para siempre"}</span>${anual && precio ? `<s>${money(precio)}</s>` : ""}</div>
+      <div class="save">${anual && precio ? `Pagás ${money(precio*meses)} por año` : ""}</div>
+      <ul>${p.items.map(t => `<li>${I("check")}<span>${t}</span></li>`).join("")}</ul>
+      <a class="cta${p.star?"":" main"}" href="${precio ? (link || contacto(p.nombre + " para alumnos")) : P.app}" ${precio ? 'target="_blank" rel="noopener"' : ""}>${precio ? "Pasarme a " + p.nombre : "Empezar gratis"}</a>
+      <p class="fine mute">${precio ? (link ? "Después tocá «Ya pagué» en la app y lo activamos en el día" : "Te respondemos en el día") : "Entrás con tu cuenta de Google"}</p></article>`;
+  }).join("");
+}
+const FAQ = [
+  ["¿Mis alumnos tienen que pagar?", "No. Tus alumnos y los socios de tu gimnasio tienen Plus incluido mientras tu plan esté al día. Solo pagan quienes entrenan por su cuenta y quieren Plus o Pro."],
+  ["¿Cómo pago?", "Con Mercado Pago, con tarjeta o dinero en cuenta. Se debita solo cada mes (o una vez por año en el plan anual) y lo cancelás cuando quieras desde tu cuenta de Mercado Pago."],
+  ["¿Qué pasa si dejo de pagar?", "Tus planes y tus alumnos quedan guardados. Ellos siguen usando la app para registrar sus entrenos; vos dejás de ver el panel hasta que renueves, y al renovar aparece todo como estaba."],
+  ["¿Hay que descargar algo?", "Por ahora se usa desde el navegador del celular y se puede agregar a la pantalla de inicio como una app. Muy pronto también va a estar en App Store y Google Play."],
+  ["¿Mis datos y los de mis alumnos están seguros?", "Cada persona entra con su cuenta de Google. El entrenador ve los entrenos de sus alumnos; el dueño del gimnasio solo ve cuántas veces entrena cada socio, no sus comidas ni notas."],
+  ["¿Qué pasa si el gimnasio llega al máximo de socios?", "Los socios que ya están siguen usando todo normal; los nuevos no pueden sumarse hasta que pases al plan siguiente. El panel te avisa cuando te quedan pocos lugares, y el cambio de plan es en el momento."],
+  ["¿Puedo cambiar de plan?", "Sí, cuando quieras. Si pasás a un plan más grande, se ajusta desde el mes siguiente."]
+];
+$("#faq").innerHTML = FAQ.map(([q,a]) => `<details><summary>${q}${I("chevron-down")}</summary><p>${a}</p></details>`).join("");
+$("#bn").textContent = $("#ft").textContent = P.marca;
+$("#lg").textContent = ((P.marca.match(/[A-ZÁÉÍÓÚÑ]/g) || []).join("").slice(0,2) || P.marca.slice(0,2)).toUpperCase();
+$("#toApp").href = P.app;
+$("#talk").href = contacto("que más me convenga");
+$("#trialPill").textContent = P.pruebaDias ? `${P.pruebaDias} días gratis para entrenadores` : "Gratis para alumnos";
+$("#saveTag").textContent = P.descuentoAnual ? `${P.descuentoAnual} meses gratis` : "";
+document.addEventListener("click", e => { const b = e.target.closest("[data-lv]"); if(!b) return; gl = +b.dataset.lv; render(); });
+document.querySelectorAll("[data-bill]").forEach(b => b.addEventListener("click", () => { bill = b.dataset.bill; document.querySelectorAll("[data-bill]").forEach(x => x.setAttribute("aria-pressed", x===b)); render(); }));
+render(); window.addEventListener("resize", () => { const seg = document.querySelector(".seg"), on = seg.querySelector('[aria-pressed="true"]'), hl = seg.querySelector(".hl"); hl.style.width = on.offsetWidth + "px"; hl.style.transform = `translateX(${on.offsetLeft - 4}px)`; }); document.fonts?.ready?.then(render);
+if(location.hash==="#gimnasio") setTimeout(() => document.querySelectorAll(".plan")[2]?.scrollIntoView({behavior:"smooth", block:"center"}), 300);
+</script>
+</body></html>
