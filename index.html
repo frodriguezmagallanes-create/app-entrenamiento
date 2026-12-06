@@ -31,6 +31,17 @@ window.BRAND = {
   contactoWhatsapp: "",
   contactoInstagram: "planfit.ar",
 
+  // ===== PAGOS DE ALUMNOS (Plus y Pro) =====
+  // precios: lo que se muestra en la app, en pesos por mes (tienen que coincidir con Mercado Pago).
+  // links: pegá entre las comillas el link de cada plan de suscripción de Mercado Pago.
+  // Si un link queda vacío, el botón abre un mensaje a tu WhatsApp o Instagram de contacto.
+  pagos: {
+    precios: { plus: 2900, pro: 4900 },
+    mesesRegalo: 2,                                   // meses de regalo en el plan anual (0 = sin plan anual)
+    plus: { mensual: "", anual: "" },
+    pro:  { mensual: "", anual: "" }
+  },
+
   // Sección Amigos (comparar marcas). Base de datos Supabase de PlanFit:
   amigosUrl:  "https://mmjcpgsxumjqwodkndwr.supabase.co",
   amigosKey:  "sb_publishable_kQQZO6uzrA8K2dIDiKkCqw_NKq9Zvm4"
@@ -594,6 +605,61 @@ body.wk-on .timer{display:none!important}
 #cmp svg.bodym{max-width:420px;margin:0 auto}
 .heatl{display:flex;gap:8px;justify-content:center;align-items:center;font:600 11px var(--body);color:var(--mute);margin-top:6px}
 .heatl i{width:40px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--soft),var(--signal))}
+
+/* gimnasios */
+.gstats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gwarn{background:var(--accsoft);color:var(--ink);border:0}.gwarn a{color:var(--signal);font-weight:700}
+.gstats .v small{font-size:14px;color:var(--mute)}
+.gcodes{display:flex;flex-direction:column;gap:14px}
+.gcode{display:flex;flex-direction:column;gap:10px}
+.gcode b.num{display:block;font-size:30px;letter-spacing:.08em;margin:2px 0}
+.gcode small{font:500 13px var(--body);color:var(--mute)}
+.gcode+.gcode{border-top:1px solid var(--line);padding-top:14px}
+.gcode .btns{display:flex;gap:8px;flex-wrap:wrap}
+.gcode .btn{display:inline-flex;align-items:center;gap:6px}
+.glist{display:flex;flex-direction:column;padding:4px 14px}
+.grow-r{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);min-height:56px}
+.grow-r:last-child{border:0}
+.grow-r b{font:700 15px var(--body);display:block}.grow-r small{font:500 12px var(--body);color:var(--mute);display:block}
+.grow-r .sp{flex:1}
+.grow-r .pos{width:26px;text-align:center;font:800 15px var(--mono);color:var(--mute)}
+.grow-r.me{background:var(--accsoft);margin:0 -10px;padding:10px;border-radius:14px;border:0}
+.grow-r.sep{min-height:0;justify-content:center;color:var(--mute)}
+.gav{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:800 13px var(--body);color:#fff;flex:none;object-fit:cover}
+.gses{min-width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:var(--ok);color:#fff;font-weight:800}
+.gses.zero{background:var(--soft);color:var(--mute)}
+.grank{display:flex;flex-direction:column}
+.grank .num{font:500 13px var(--body);white-space:nowrap}.grank .num b{font:800 15px var(--mono);display:inline}
+.grank .note{white-space:nowrap}
+.grank .eyebrow{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+
+/* niveles: bloqueos y ventana para mejorar */
+.lock{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:var(--panel);border-radius:22px;box-shadow:var(--shadow);padding:16px;border:1.5px dashed color-mix(in srgb,var(--signal) 40%,transparent)}
+.lock .lk{width:42px;height:42px;border-radius:14px;background:var(--accsoft);color:var(--signal);display:grid;place-items:center;flex:none}
+.lock .lt{flex:1 1 180px}.lock b{font:800 15px var(--body);display:block}.lock small{font:500 13px var(--body);color:var(--mute)}
+.lock .btn{flex:1 1 100%}
+.nb{display:inline-flex;align-items:center;font:800 11px var(--body);letter-spacing:.04em;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:var(--soft);color:var(--ink);margin-left:6px}
+.nb-plus{background:color-mix(in srgb,var(--food) 16%,transparent);color:var(--food)}
+.nb-pro{background:var(--accsoft);color:var(--signal)}
+.nivnow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.nivnow .nb{font-size:13px;padding:6px 12px;margin:0}
+.nivl{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.nivl li,.upc li{display:flex;gap:8px;align-items:flex-start;font:500 14px/1.4 var(--body)}
+.nivl .ic,.upc .ic{color:var(--ok);stroke-width:3;margin-top:3px}
+.upsell{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;opacity:0;visibility:hidden;transition:opacity .22s ease-out,visibility 0s .22s}
+.upsell.on{opacity:1;visibility:visible;transition:opacity .22s ease-out,visibility 0s}
+.ups-in{width:100%;max-width:560px;max-height:92vh;overflow-y:auto;background:var(--bg);border-radius:28px 28px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;transform:translateY(40px);transition:transform .4s cubic-bezier(.32,.72,0,1)}
+.upsell.on .ups-in{transform:none}
+.ups-h{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}.ups-h h2{font-size:30px;margin-top:4px}
+.upg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.upg{grid-template-columns:1fr}}
+.upc{background:var(--panel);border-radius:22px;box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:10px}
+.upc.rec{box-shadow:0 0 0 2px var(--signal),var(--glow)}
+.upc .row{display:flex;align-items:center;gap:8px}.upc .row .D{font:800 24px var(--display);text-transform:uppercase}
+.upc .tag{background:var(--signal);color:#fff;font:800 10.5px var(--body);text-transform:uppercase;letter-spacing:.05em;padding:4px 8px;border-radius:999px}
+.upc .upr{display:flex;align-items:baseline;gap:6px}.upc .upr b{font-size:28px;letter-spacing:-.03em}.upc .upr span{font:600 13px var(--body);color:var(--mute)}
+.upc .sv{font:700 12.5px var(--body);color:var(--ok);min-height:0}
+.upc ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;flex:1}
+.upc .btn{width:100%;text-align:center;text-decoration:none}
 header.top h1{font-size:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .datebar{display:flex;align-items:center;gap:10px}.datebar label{white-space:nowrap}.datebar input{flex:1;padding:9px 12px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -687,6 +753,7 @@ header.top h1{font-size:26px;white-space:nowrap;overflow:hidden;text-overflow:el
   <!-- AMIGOS -->
   <section id="v-amigos" hidden class="wrap">
     <h2 id="amTitle">Competí con amigos</h2>
+    <div id="gymBox"></div>
     <div id="coachBox"></div>
     <div class="msg" id="msgCoach" role="status"></div>
     <p class="note" id="amNote">Creá un grupo, pasá el código y comparen sus mejores marcas en cada ejercicio. Solo se comparte tu nombre, tus pesos y cuántas veces entrenaste: nada de comidas ni notas.</p>
@@ -1262,7 +1329,8 @@ function renderBalance(){
     if(d.train) svg += `<rect x="${x+w+3}" y="${y(d.gasto)}" width="${w}" height="${Math.max(2,y(0)-y(d.train))}" fill="var(--signal)" rx="2"/>`;
     svg += `<text x="${x+w+1.5}" y="${H-6}" text-anchor="middle">${DAYS[parse(d.k).getDay()]}</text>`;
   });
-  $("#chart").innerHTML = svg + `</svg>`;
+  $("#chart").innerHTML = tiene("plus") ? svg + `</svg>` : lockCard("plus", "Balance de 7 días", "Lo que comiste contra lo que gastaste, día por día.");
+  { const lk = !tiene("plus"); const lg = $("#chart")?.nextElementSibling; if(lg?.classList.contains("legend")) lg.hidden = lk; const tb = $("#balTable")?.closest(".scroll"); if(tb) tb.hidden = lk; }
   $("#balTable").innerHTML = `<thead><tr><th>Día</th><th class="r">Comiste</th><th class="r">Gasto</th><th class="r">Entreno</th><th class="r">Balance</th><th class="r">Prot</th></tr></thead><tbody>` +
     days.slice().reverse().map(d => `<tr><td>${fmtDate(d.k)}</td><td class="r">${d.hasFood?fmt(d.eat):"–"}</td><td class="r">${fmt(d.gasto)}</td><td class="r">${d.train?fmt(d.train):"–"}</td><td class="r">${d.hasFood?((d.eat-d.gasto>0?"+":"")+fmt(d.eat-d.gasto)):"–"}</td><td class="r">${d.prot?fmt(d.prot)+" g":"–"}</td></tr>`).join("") + `</tbody>`;
 }
@@ -1317,7 +1385,7 @@ const det = (key, title, sub, body) => `<details class="cfg" data-key="${key}"${
 function renderEditor(){
   const p = cfg.perfil;
   let h = (state.editPlan ? `<div class="banner"><b>Editando «${esc(state.editPlan.nombre)}»${state.editPlan.tipo==="personal"?" (personalizado)":""}</b><span>Lo que cambies en Semana, Rutinas, Comidas y Objetivos se guarda en este plan, no en el tuyo.</span><div class="btns"><button class="btn small solid" data-co="endedit">Terminar y volver a alumnos</button></div></div>` : "")
-    + (state.editPlan ? "" : `<h3 class="grp">Tu cuenta</h3>` + accountBlock() + adminBlock() + coachBlock() + `<h3 class="grp">Tu plan</h3>`) + det("perfil", "Perfil", p.nombre || "", `
+    + (state.editPlan ? "" : `<h3 class="grp">Tu cuenta</h3>` + accountBlock() + nivelBlock() + adminBlock() + coachBlock() + gymBlock() + `<h3 class="grp">Tu plan</h3>`) + det("perfil", "Perfil", p.nombre || "", `
     <div class="grid2">
       ${fld("Nombre", inp("perfil.nombre", p.nombre, 'placeholder="Opcional"'))}
       ${fld("Sexo", sel("perfil.sexo", [["m","Masculino"],["f","Femenino"]], p.sexo))}
@@ -1355,14 +1423,14 @@ function renderEditor(){
   const mt = cfg.metas, names = allExNames();
   h += det("metas", "Objetivos semanales", "", `
     <div class="grid2">${fld("Entrenos por semana", inp("metas.entrenos", mt.entrenos, 'class="n" inputmode="numeric" data-t="num" placeholder="Ej: 4"'))}</div>
-    <label>Pesos a alcanzar</label>
+    ${tiene("pro") ? `<label>Pesos a alcanzar</label>
     ${mt.lifts.map((l,li) => `<div class="list-row">${fld("Ejercicio", sel(`metas.lifts.${li}.n`, [["","Elegí…"], ...names.map(n => [n,n])], l.n))}${fld("Kg", inp(`metas.lifts.${li}.kg`, l.kg, 'class="n" inputmode="decimal" data-t="num"'), "flex:0 0 90px")}<button class="ico" data-act="delLift" data-i="${li}" aria-label="Quitar objetivo">✕</button></div>`).join("")}
     ${names.length ? `<button class="btn ghost small" data-act="addLift">+ Agregar peso objetivo</button>` : `<p class="note">Primero cargá rutinas de fuerza.</p>`}
-    <p class="note">Se ven en Hoy, arriba, con una barra de progreso.</p>`);
+    <p class="note">Se ven en Hoy, arriba, con una barra de progreso.</p>` : lockCard("pro", "Pesos objetivo", "Poné una meta de kilos por ejercicio y seguí la barra de progreso en Hoy.")}`);
 
   h += det("bloques", "Bloques y notas", "", `
-    <div class="grid2">${fld("Semanas por bloque", inp("bloque.semanas", b.semanas, 'class="n" inputmode="numeric" data-t="num"'))}</div>
-    <label class="chk"><input type="checkbox" data-cf="bloque.descarga" data-t="bool"${b.descarga?" checked":""}> La última semana del bloque es de descarga</label>
+    ${tiene("pro") ? `<div class="grid2">${fld("Semanas por bloque", inp("bloque.semanas", b.semanas, 'class="n" inputmode="numeric" data-t="num"'))}</div>
+    <label class="chk"><input type="checkbox" data-cf="bloque.descarga" data-t="bool"${b.descarga?" checked":""}> La última semana del bloque es de descarga</label>` : lockCard("pro", "Bloques de entrenamiento", "Ordená el plan en bloques de semanas con una semana de descarga al final.")}
     ${fld("Indicaciones del entrenador", `<textarea data-cf="notas" rows="5" placeholder="Descansos, cómo progresar, técnica, lo que quieras que se lea en Plan">${esc(cfg.notas)}</textarea>`)}`);
 
   }
@@ -1447,7 +1515,7 @@ function renderWeekCard(){
   const planned = cfg.plan.filter(p => { const t = typeById(p.t); return t && t.kind!=="rest"; }).length;
   const meta = Math.round(num(cfg.metas.entrenos)||0), goalN = meta || planned || 3;
   const recs = Object.entries(cur.ex).filter(([n,kg]) => kg > bestKg(n, s => s.date < ws)).map(([n,kg]) => `${n} ${fmt(kg,kg%1?1:0)} kg`);
-  const lifts = (cfg.metas.lifts||[]).filter(l => l.n && num(l.kg));
+  const lifts = tiene("pro") ? (cfg.metas.lifts||[]).filter(l => l.n && num(l.kg)) : [];
   const day = dayTotals(iso(new Date())), protGoal = Math.round(1.8*peso());
   const R = [[52,"var(--signal)",cur.n/goalN],[38,"var(--ok)",day.prot/protGoal],[24,"var(--food)",day.hasFood ? day.eat/Math.max(1,day.gasto) : 0]];
   const C = r => 2*Math.PI*r;
@@ -1465,6 +1533,7 @@ function renderWeekCard(){
   requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll("#weekCard .arc").forEach(a => a.setAttribute("stroke-dashoffset", a.dataset.off))));
 }
 function progTop(){
+  if(!tiene("plus")) return lockCard("plus", "Gráficos de 8 semanas y mapa del cuerpo", "Mirá cómo sube tu volumen semana a semana y qué músculos trabajaste.");
   const ws = wkStart(iso(new Date())), weeks = [];
   for(let i=7;i>=0;i--){ const a = addDays(ws,-7*i), b = addDays(a,7);
     const v = sessions.filter(s => s.date>=a && s.date<b).reduce((t,s) => t + (s.ex||[]).reduce((x,e) => x + e.sets.reduce((y,z) => y + (num(z[0])||0)*(num(z[1])||0), 0), 0), 0);
@@ -1734,6 +1803,7 @@ function amOpen(){
   amRun(async () => { await amSync(); await amLoadGroups(); await amLoadSel(); });
 }
 async function amCreate(){
+  if(AM.groups.length >= 1 && !needs("plus", "Tener más de un grupo")) return;
   const nombre = ($("#amNewName")?.value || "").trim() || "Mi grupo";
   if(!alias()){ sayAm("Primero poné tu nombre.", true); return; }
   amRun(async () => {
@@ -1750,6 +1820,7 @@ async function amCreate(){
 }
 async function amJoin(raw){
   const code = normCode(raw);
+  if(AM.groups.length >= 1 && !AM.groups.some(g => g.codigo===code) && !needs("plus", "Tener más de un grupo")) return;
   if(code.length!==7){ sayAm("El código tiene 6 letras o números, por ejemplo HX7-K2P.", true); return; }
   if(!alias()){ sayAm("Primero poné tu nombre.", true); AM.invite = code; renderAmigos(); return; }
   amRun(async () => {
@@ -1767,7 +1838,7 @@ function amAct(el){
   if(a==="refresh") return amRun(async () => { await amSync(); await amLoadSel(); }, "Actualizado.");
   if(a==="cat"){ AM.cat = el.dataset.c; renderAmigos(); return; }
   if(a==="rel"){ AM.rel = el.dataset.c==="1"; renderAmigos(); return; }
-  if(a==="mode"){ AM.mode = el.dataset.c; renderAmigos(); return; }
+  if(a==="mode"){ if(el.dataset.c==="vs" && !needs("plus", "Duelos 1 contra 1")) return; AM.mode = el.dataset.c; renderAmigos(); return; }
   if(a==="copy"){
     const g = AM.groups.find(x => x.codigo===AM.sel); if(!g) return;
     const txt = `Sumate a mi grupo "${g.nombre}" en ${B.nombre} para comparar lo que levantamos. Entrá acá: ${location.origin}${location.pathname}#grupo=${g.codigo} (código ${g.codigo})`;
@@ -1782,6 +1853,8 @@ function amAct(el){
 }
 function renderAmigos(){
   const box = $("#amigos"); if(!box) return;
+  const gb = $("#gymBox"); if(gb) gb.innerHTML = logged() && RL.gym ? gymOwnerHTML() + gymRankHTML() : "";
+  const at = $("#amTitle"); if(at) at.hidden = !!(logged() && RL.gym?.rol==="dueno" && RL.gym.vigente && !isCoach());
   const cb = $("#coachBox"); if(cb) cb.innerHTML = logged() && isCoach() ? coachPanel() + (RL.sel ? "" : `<h2 style="margin-top:12px">Grupos de amigos</h2>`) : "";
   if(isCoach() && RL.sel){ box.innerHTML = ""; return; }
   if(!B.amigosUrl){ box.innerHTML = `<div class="empty">Esta versión no tiene la sección Amigos activada.</div>`; return; }
@@ -1842,7 +1915,7 @@ function renderAmigos(){
 const B0 = {...B};
 const RL = {rol:"alumno", perfil:null, coach:null, coachName:"", mine:null, planes:[], alumnos:[], asign:[], ses:[], com:[], coms:[], myComs:[], sel:null, adminList:[], adminEdit:null, loaded:false, busy:false};
 const vigente = e => !!(e && e.activo && (!e.vence || e.vence >= iso(new Date())));
-const isCoach = () => vigente(RL.mine);
+const isCoach = () => RL.coachOk ?? vigente(RL.mine);
 const isAdmin = () => RL.rol==="admin";
 const sayCo = (t,err) => { const m = $("#msgCoach"); if(m){ m.textContent = t; m.classList.toggle("err", !!err); } else if(t) sayPlan(t, err); };
 function genCode(n=6){ const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; return Array.from(crypto.getRandomValues(new Uint8Array(n)), b => abc[b % abc.length]).join(""); }
@@ -1860,13 +1933,20 @@ async function loadRoles(){
   RL.coach = null; RL.coachName = "";
   if(p.data?.entrenador_id){
     const [e, cp] = await Promise.all([sb.from("entrenadores").select("*").eq("user_id", p.data.entrenador_id).maybeSingle(), sb.from("perfiles").select("nombre").eq("user_id", p.data.entrenador_id).maybeSingle()]);
-    if(vigente(e.data)) { RL.coach = e.data; RL.coachName = cp.data?.nombre || ""; }
+    const ea = await sb.rpc("entrenador_activo", {p:p.data.entrenador_id});
+    if(ea.error ? vigente(e.data) : ea.data) { RL.coach = e.data; RL.coachName = cp.data?.nombre || ""; }
   }
   const m = await sb.from("entrenadores").select("*").eq("user_id", user.id).maybeSingle(); RL.mine = m.data || null;
+  const ca = await sb.rpc("soy_entrenador_activo"); RL.coachOk = ca.error ? undefined : !!ca.data;
+  await gymLoad().catch(() => {});
+  const nv = await sb.rpc("mi_nivel"); RL.nivel = nv.error ? "pro" : (nv.data || "gratis");   // sin el SQL de niveles: todo abierto
+  const pd = await sb.from("pedidos").select("*").eq("user_id", user.id).maybeSingle(); RL.pedido = pd.error ? null : pd.data;
+  if(RL.rol==="admin") await pedidosLoad().catch(() => {}); else RL.pedPend = [];
   const so = await sb.from("solicitudes").select("*").eq("user_id", user.id).maybeSingle(); RL.sol = so.data || null;
   if(RL.rol==="admin"){ const pe = await sb.from("solicitudes").select("*").eq("estado", "pendiente").order("creado", {ascending:true}); RL.pend = pe.data || []; } else RL.pend = [];
-  lsSet("planfit-marca", RL.coach ? {row:RL.coach, name:RL.coachName} : (isCoach() ? {row:RL.mine, name:""} : null));
-  brandFrom(RL.coach || (isCoach() ? RL.mine : null), RL.coachName);
+  const gb = gymBrandRow(), br = gb || RL.coach || (isCoach() ? RL.mine : null), bn = gb ? "" : RL.coachName;
+  lsSet("planfit-marca", br ? {row:br, name:bn} : null);
+  brandFrom(br, bn);
   // plan asignado
   if(RL.coach){
     const a = await sb.from("asignaciones").select("plan_id").eq("alumno_id", user.id).maybeSingle();
@@ -1879,7 +1959,10 @@ async function loadRoles(){
   RL.loaded = true;
   if(isCoach()) await coachLoad().catch(() => {});
   if(isAdmin() && state.view==="plan") adminSearch("").catch(() => {});
+  if(isAdmin()) await gymAdmLoad().catch(() => {});
   updateTabs(); renderAll(); if(state.view==="plan") renderEditor(); if(state.view==="amigos") renderAmigos();
+  try { const pg = sessionStorage.getItem("planfit-pagado"); if(pg){ sessionStorage.removeItem("planfit-pagado"); const [n, per] = pg.split("-"); if(NIV[n] && nivel()!==n && RL.pedido?.estado!=="pendiente") await avisarPago(n, per==="anual" ? "anual" : "mensual"); } } catch(e){}
+  try { const gi = sessionStorage.getItem("planfit-gym"); if(gi && !RL.gym && GY.ok){ GY.pending = gi; state.open.add("migym"); showView("plan"); } } catch(e){}
   try { const inv = sessionStorage.getItem("planfit-coach"); if(inv && !RL.coach){ sessionStorage.removeItem("planfit-coach"); RL.pendingCoach = inv; showView("plan"); } } catch(e){}
 }
 function applyAssigned(pl){
@@ -1892,7 +1975,7 @@ function applyAssigned(pl){
 }
 function updateTabs(){
   const pt = document.querySelector('nav.tabs [data-v="plan"]');
-  if(pt){ pt.querySelector(".badge")?.remove(); if(isAdmin() && RL.pend?.length) pt.insertAdjacentHTML("beforeend", `<b class="badge" aria-label="${RL.pend.length} solicitudes">${RL.pend.length}</b>`); }
+  if(pt){ pt.querySelector(".badge")?.remove(); const nb = isAdmin() ? (RL.pend?.length||0) + (RL.pedPend?.length||0) : 0; if(nb) pt.insertAdjacentHTML("beforeend", `<b class="badge" aria-label="${nb} pendientes">${nb}</b>`); }
   const t = document.querySelector('nav.tabs [data-v="amigos"] span'); if(t) t.textContent = isCoach() ? "Alumnos" : "Amigos";
   const h = $("#amTitle"); if(h) h.textContent = isCoach() ? "Tus alumnos" : "Competí con amigos";
   const n = $("#amNote"); if(n) n.hidden = isCoach();
@@ -1952,7 +2035,7 @@ function solicitudBlock(){
   let body;
   if(venc) body = `<p><b>Tu suscripción de entrenador venció${RL.mine.vence ? " el " + esc(fmtDate(RL.mine.vence)) : ""}.</b> Tus planes y alumnos siguen guardados: cuando la renueves, vuelven a aparecer.</p>${avisar}`;
   else if(so && so.estado==="pendiente") body = `<p>Recibimos tu solicitud como <b>${esc(so.marca)}</b>. Te contactamos para coordinar el pago y, apenas se confirme, se activa tu cuenta de entrenador.</p>${avisar}<button class="btn ghost small danger" data-sol="cancel">Cancelar solicitud</button>`;
-  else body = `${so && so.estado==="rechazada" ? `<p class="note">Tu solicitud anterior no fue aprobada. Podés volver a enviarla.</p>` : `<p class="note">Con la cuenta de entrenador armás planes, sumás alumnos con tu código, seguís su progreso y les escribís. La app aparece con tu marca. Es una suscripción mensual.</p>`}
+  else body = `${so && so.estado==="rechazada" ? `<p class="note">Tu solicitud anterior no fue aprobada. Podés volver a enviarla.</p>` : `<p class="note">Con la cuenta de entrenador armás planes, sumás alumnos con tu código, seguís su progreso y les escribís. La app aparece con tu marca. Es una suscripción mensual: <a href="precios.html">mirá los planes y precios</a>.</p>`}
     <div class="grid2">${fld("Nombre de tu marca", `<input id="solMarca" maxlength="40" value="${esc(so?.marca||"")}" placeholder="Ej: Team Martina">`)}${fld("WhatsApp", `<input id="solWa" inputmode="numeric" value="${esc(so?.whatsapp||"")}" placeholder="5491112345678">`)}
     ${fld("Instagram (sin @)", `<input id="solIg" value="${esc(so?.instagram||"")}">`)}</div>
     ${fld("Algo que quieras contarnos (opcional)", `<textarea id="solMsg" maxlength="500" placeholder="Cuántos alumnos tenés, qué entrenás…">${esc(so?.mensaje||"")}</textarea>`)}
@@ -2121,9 +2204,264 @@ async function coAct(el){
   if(a==="remove") return armConfirm(el, "¿Quitar? Tocá de nuevo", () => run(async () => { const r = await sb.rpc("desvincular", {p_alumno:id}); if(r.error) throw r.error; RL.sel = null; await coachLoad(); }, "Alumno quitado."));
   if(a==="endedit") return finishEdit(true);
 }
+
+
+/* ---------- niveles para alumnos: Gratis, Plus y Pro ----------
+   El nivel lo decide la base de datos (mi_nivel): pago propio, o Plus incluido por entrenador/gimnasio.
+   Sin base de datos (versión propia de un entrenador) todo queda abierto. */
+const NIV = {gratis:0, plus:1, pro:2}, NIVN = {gratis:"Gratis", plus:"Plus", pro:"Pro"};
+const NIV_ITEMS = {
+  gratis:["Registrar entrenos y comidas","Modo entrenamiento guiado","Récords y comparación semanal","1 grupo de amigos","Ranking de tu gimnasio"],
+  plus:["Calcular comidas escribiendo: «2 huevos y una tostada»","Código de barras y Mis alimentos","Gráfico de 8 semanas y mapa del cuerpo","Balance de calorías de 7 días","Grupos ilimitados y duelos 1 contra 1"],
+  pro:["Todo lo de Plus","Importar del reloj: Garmin, Apple Watch, Samsung","Bloques de entrenamiento con semana de descarga","Pesos objetivo con barra de progreso"]
+};
+const UP = {per:"mensual", want:"plus", what:""};
+const nivel = () => !CLOUD ? "pro" : (logged() ? (RL.nivel || "gratis") : "gratis");
+const tiene = n => NIV[nivel()] >= NIV[n];
+function needs(n, what){ if(tiene(n)) return true; upsell(n, what); return false; }
+const pago = (n, per) => String(B0.pagos?.[n]?.[per] || "").trim();
+const precioNiv = n => num(B0.pagos?.precios?.[n]) || 0;
+const plata = v => "$ " + Math.round(v).toLocaleString("es-AR");
+function lockCard(n, title, sub){
+  return `<div class="lock"><span class="lk">${IC("sparkles")}</span><div class="lt"><b>${title}</b><small>${sub}</small></div><button class="btn main small" data-up="${n}" data-what="${esc(title)}">Desbloquear con ${NIVN[n]}</button></div>`;
+}
+function upsell(n, what){
+  UP.want = n || "plus"; UP.what = what || "";
+  let o = $("#upsell"); if(!o){ o = document.createElement("div"); o.id = "upsell"; o.className = "upsell"; o.setAttribute("role","dialog"); o.setAttribute("aria-modal","true"); o.setAttribute("aria-label","Planes Plus y Pro"); document.body.appendChild(o); }
+  renderUpsell(); requestAnimationFrame(() => o.classList.add("on"));
+}
+function renderUpsell(){
+  const o = $("#upsell"); if(!o) return;
+  const anual = UP.per==="anual", meses = 12 - (num(B0.pagos?.mesesRegalo) || 0);
+  const why = RL.coach || RL.gym?.vigente ? "" : `<p class="note">¿Entrenás con un entrenador o en un gimnasio que usa ${esc(B0.nombre)}? Pedile su código: <b>tenés Plus incluido</b>.</p>`;
+  const card = n => { const p = precioNiv(n), m = anual ? Math.round(p*meses/12/100)*100 : p, link = pago(n, UP.per), cur = nivel()===n;
+    return `<div class="upc${n===UP.want?" rec":""}"><div class="row"><b class="D">${NIVN[n]}</b>${n===UP.want && !cur ? `<span class="tag">Para esto</span>` : ""}${cur ? `<span class="tag">Tu plan</span>` : ""}</div>
+      ${p ? `<div class="upr"><b class="num">${plata(m)}</b><span>/ mes</span></div><div class="sv">${anual ? `${plata(p*meses)} por año: ${12-meses} meses de regalo` : ""}</div>` : ""}
+      <ul>${NIV_ITEMS[n].map(t => `<li>${IC("check","xs")}${t}</li>`).join("")}</ul>
+      ${cur ? "" : !logged() ? `<p class="note">Entrá con Google para mejorar tu plan.</p>` : link
+        ? `<a class="btn main" href="${esc(link)}" target="_blank" rel="noopener" data-up-go="${n}">Pagar con Mercado Pago</a><button class="btn ghost small" data-up-paid="${n}">Ya pagué, activalo</button>`
+        : `<a class="btn main" href="${esc(contactoPago(n))}" target="_blank" rel="noopener">Quiero ${NIVN[n]}</a>`}</div>`; };
+  o.innerHTML = `<div class="ups-in"><div class="ups-h"><div><div class="eyebrow">${UP.what ? esc(UP.what) + " es de " + NIVN[UP.want] : "Mejorá tu plan"}</div><h2>Entrená con todo</h2></div><button class="rbtn" data-up-close aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+    ${B0.pagos?.mesesRegalo ? `<div class="seg${anual?" r":""}" role="group" aria-label="Forma de pago"><button data-up-per="mensual" aria-pressed="${!anual}">Mensual</button><button data-up-per="anual" aria-pressed="${anual}">Anual · ${B0.pagos.mesesRegalo} meses gratis</button></div>` : ""}
+    <div class="upg">${card("plus")}${card("pro")}</div>${why}
+    ${RL.pedido?.estado==="pendiente" ? `<p class="note">Ya nos avisaste que pagaste ${NIVN[RL.pedido.nivel]} (${esc(RL.pedido.periodo)}). Lo activamos en el día.</p>` : ""}
+    ${!logged() ? gBtn() : ""}</div>`;
+}
+function contactoPago(n){
+  const wa = String(B0.contactoWhatsapp||"").replace(/\D/g,""), ig = String(B0.contactoInstagram||"").replace(/^@/,"");
+  const txt = encodeURIComponent(`Hola! Quiero ${B0.nombre} ${NIVN[n]} (${UP.per}). Mi mail: ${user?.email||""}`);
+  return wa ? `https://wa.me/${wa}?text=${txt}` : ig ? `https://ig.me/m/${ig}` : "#";
+}
+function closeUpsell(){ $("#upsell")?.classList.remove("on"); }
+async function avisarPago(n, per){
+  if(!logged()) return toast("Entrá con Google primero.", true);
+  const row = {user_id:user.id, nivel:n, periodo:per||"mensual", estado:"pendiente", creado:new Date().toISOString()};
+  const r = await sb.from("pedidos").upsert(row, {onConflict:"user_id"});
+  if(r.error) return toast(sbErr(r.error), true);
+  RL.pedido = row; closeUpsell(); if(state.view==="plan") renderEditor();
+  toast(`¡Gracias! Avisamos que pagaste ${NIVN[n]}. Lo activamos en el día.`);
+}
+function nivelBlock(){
+  if(!CLOUD || !logged()) return "";
+  const n = nivel(), me = RL.perfil || {}, incl = n==="plus" && me.nivel!=="plus" && (RL.coach || RL.gym?.vigente);
+  const porQue = isAdmin() ? "Sos el administrador." : isCoach() ? "Incluido con tu cuenta de entrenador." : incl ? `Incluido por ${RL.coach ? "entrenar con " + esc(RL.coachName || RL.coach.marca) : "ser socio de " + esc(RL.gym.nombre)}.`
+    : me.nivel===n && n!=="gratis" && me.nivel_vence ? `Pagado hasta el ${esc(fmtDate(me.nivel_vence))}.` : "";
+  const ped = RL.pedido?.estado==="pendiente" ? `<p class="note">Avisaste que pagaste <b>${NIVN[RL.pedido.nivel]}</b>: lo activamos en el día.</p>` : "";
+  return det("nivel", "Tu plan de la app", NIVN[n], `<div class="nivnow"><span class="nb nb-${n}">${NIVN[n]}</span><span class="note">${porQue || (n==="gratis" ? "Tenés lo básico. Con Plus o Pro sumás cosas extra." : "")}</span></div>
+    <ul class="nivl">${NIV_ITEMS[n==="gratis" ? "gratis" : n].map(t => `<li>${IC("check","xs")}${t}</li>`).join("")}</ul>${ped}
+    ${n!=="pro" ? `<button class="btn ghost small" data-up="${n==="gratis"?"plus":"pro"}">${n==="gratis" ? "Ver Plus y Pro" : "Pasar a Pro"}</button>` : ""}`);
+}
+function applyNivelUI(){
+  const s = $("#watchBox summary small"); if(s) s.innerHTML = (tiene("pro") ? "" : `<b class="nb nb-pro">Pro</b> `) + "Garmin · Apple Watch · Samsung";
+}
+// ---- administrador: pagos de alumnos ----
+async function pedidosLoad(){
+  const r = await sb.from("pedidos").select("*").eq("estado","pendiente").order("creado", {ascending:true}); if(r.error){ RL.pedPend = []; return; }
+  const ids = (r.data||[]).map(x => x.user_id), p = ids.length ? await sb.from("perfiles").select("user_id,email,nombre,nivel,nivel_vence").in("user_id", ids) : {data:[]};
+  RL.pedPend = (r.data||[]).map(x => ({...x, per:(p.data||[]).find(q => q.user_id===x.user_id) || {}}));
+}
+function pedidosAdminHTML(){
+  if(!isAdmin() || !RL.pedPend?.length) return "";
+  return `<div class="banner"><b>${RL.pedPend.length} ${RL.pedPend.length===1?"alumno avisó":"alumnos avisaron"} que pagó</b>
+    <p class="note" style="margin:4px 0 8px">Fijate en Mercado Pago › Planes de suscripción que el pago esté, y activalo.</p>
+    ${RL.pedPend.map(x => `<div class="typecard" style="color:var(--ink)"><b>${esc(x.per.nombre || x.per.email || "Alumno")}</b><span class="note">${esc(x.per.email||"")} · ${NIVN[x.nivel]} ${esc(x.periodo)} · ${esc(fmtDate(String(x.creado).slice(0,10)))}</span>
+      <div class="list-row"><button class="btn ghost small" data-nv="ok" data-id="${esc(x.user_id)}">Activar ${NIVN[x.nivel]} ${x.periodo==="anual"?"1 año":"1 mes"}</button><button class="btn ghost small danger" data-nv="no" data-id="${esc(x.user_id)}">Rechazar</button></div></div>`).join("")}</div>`;
+}
+async function nvAct(el){
+  const a = el.dataset.nv, id = el.dataset.id, say2 = (t,e) => toast(t, e);
+  try {
+    if(a==="ok" || a==="no"){
+      const x = RL.pedPend.find(q => q.user_id===id); if(!x) return;
+      if(a==="ok"){
+        const hoy = iso(new Date()), base = x.per.nivel===x.nivel && x.per.nivel_vence && x.per.nivel_vence >= hoy ? x.per.nivel_vence : hoy, d = parse(base);
+        if(x.periodo==="anual") d.setFullYear(d.getFullYear()+1); else d.setMonth(d.getMonth()+1);
+        const r = await sb.from("perfiles").update({nivel:x.nivel, nivel_vence:iso(d)}).eq("user_id", id); if(r.error) throw r.error;
+        say2(`Activado: ${x.per.nombre || x.per.email} tiene ${NIVN[x.nivel]} hasta el ${fmtDate(iso(d))}.`);
+      }
+      const r2 = await sb.from("pedidos").update({estado: a==="ok" ? "aprobado" : "rechazado", revisado:new Date().toISOString()}).eq("user_id", id); if(r2.error) throw r2.error;
+      RL.pedPend = RL.pedPend.filter(q => q.user_id!==id); updateTabs(); renderEditor(); return;
+    }
+    if(a==="give"){
+      const n = el.dataset.n, d = new Date(); d.setMonth(d.getMonth()+1);
+      const r = await sb.from("perfiles").update({nivel:n, nivel_vence: n==="gratis" ? null : iso(d)}).eq("user_id", id); if(r.error) throw r.error;
+      await adminSearch(($("#adQ")?.value || "").trim()); say2(n==="gratis" ? "Volvió a Gratis." : `Le diste ${NIVN[n]} por 1 mes.`); return;
+    }
+  } catch(e){ say2(sbErr(e), true); }
+}
+document.addEventListener("click", ev => {
+  const t = ev.target;
+  const up = t.closest("[data-up]"); if(up){ upsell(up.dataset.up, up.dataset.what || ""); return; }
+  if(t.closest("[data-up-close]") || t.id==="upsell"){ closeUpsell(); return; }
+  const per = t.closest("[data-up-per]"); if(per){ UP.per = per.dataset.upPer; renderUpsell(); return; }
+  const paid = t.closest("[data-up-paid]"); if(paid){ avisarPago(paid.dataset.upPaid, UP.per); return; }
+  const nv = t.closest("[data-nv]"); if(nv){ nvAct(nv); return; }
+});
+document.addEventListener("toggle", ev => {
+  const d = ev.target; if(d.id==="watchBox" && d.open && !tiene("pro")){ d.open = false; upsell("pro", "Importar del reloj"); }
+}, true);
+
+/* ---------- gimnasios: socios, entrenadores del gimnasio y panel del dueño ---------- */
+/* planes de gimnasio según tamaño (los mismos que en precios.html) */
+const GYM_PLANES = {S:{n:"Chico", socios:100, ent:3}, M:{n:"Mediano", socios:300, ent:8}, L:{n:"Grande", socios:800, ent:20}, X:{n:"A medida"}};
+const gymPlanSel = (id, v) => `<select id="${id}">${Object.entries(GYM_PLANES).map(([k,p]) => `<option value="${k}"${k===v?" selected":""}>${p.n}${p.socios ? ` · ${p.socios} socios · ${p.ent} entrenadores` : " (cargás los máximos a mano)"}</option>`).join("")}</select>`;
+const GY = {panel:null, rank:[], adm:[], admEdit:null, pending:"", ok:false};
+async function gymLoad(){
+  RL.gym = null; GY.rank = []; GY.panel = null;
+  const g = await sb.rpc("mi_gimnasio");
+  if(g.error){ GY.ok = false; return; }          // todavía no se corrió supabase-gimnasios.sql
+  GY.ok = true; RL.gym = g.data || null;
+  if(RL.gym?.vigente){ const r = await sb.rpc("gimnasio_ranking"); GY.rank = r.data || []; }
+  if(RL.gym?.rol==="dueno" && RL.gym.vigente){ const p = await sb.rpc("gimnasio_panel"); GY.panel = p.error ? null : p.data; }
+}
+const gymBrandRow = () => RL.gym?.vigente ? {marca:RL.gym.nombre, color:RL.gym.color, color_noche:RL.gym.color_noche, logo:RL.gym.logo, whatsapp:RL.gym.whatsapp, instagram:RL.gym.instagram} : null;
+const gymLink = c => location.origin + location.pathname.replace(/[^/]*$/, "") + "#gym=" + c;
+const ini = n => String(n||"?").trim().split(/\s+/).map(w => w[0]||"").join("").slice(0,2).toUpperCase();
+const avatar = (n, foto, c) => foto ? `<img class="gav" src="${esc(foto)}" alt="" referrerpolicy="no-referrer">` : `<span class="gav" style="background:${c||"var(--violet)"}">${esc(ini(n))}</span>`;
+
+function gymBlock(){
+  if(!logged() || !GY.ok) return "";
+  const g = RL.gym;
+  if(g){
+    const rol = {dueno:"Sos el dueño", entrenador:"Sos entrenador", socio:"Sos socio"}[g.rol] || "Estás";
+    return det("migym", "Mi gimnasio", g.nombre, `<p>${rol} de <b>${esc(g.nombre)}</b>.${g.vigente ? "" : ` <b class="down">El plan del gimnasio está vencido</b>: avisale al gimnasio para que lo renueve.`}</p>
+      ${g.rol==="dueno" ? `<p class="note">El panel con tus entrenadores, socios y códigos está en la pestaña ${isCoach() ? "Alumnos" : "Amigos"}.</p><button class="btn ghost small" data-gy="panel">Ir al panel</button>`
+        : `${g.rol==="entrenador" && g.codigo_socios ? `<p class="note">Código para socios del gimnasio: <b class="num">${esc(g.codigo_socios)}</b></p>` : ""}<button class="btn ghost small danger" data-gy="leave">Salir de ${esc(g.nombre)}</button>`}`);
+  }
+  return det("migym", "Mi gimnasio", "", `<p class="note">Si tu gimnasio usa ${esc(B0.nombre)}, pedí el código en recepción. Con el código de socios entrás al ranking del gimnasio; con el de entrenadores se activa tu cuenta de entrenador.</p>
+    <div class="list-row">${fld("Código del gimnasio", `<input id="gyCode" class="n" maxlength="8" autocapitalize="characters" value="${esc(GY.pending)}" placeholder="ABC123">`)}<button class="btn ghost small" data-gy="join">Unirme</button></div>
+    <p class="note">¿Tenés un gimnasio o un box? <a href="precios.html#gimnasio">Mirá el plan Gimnasio</a>.</p>`);
+}
+function gymRankHTML(){
+  const g = RL.gym; if(!g?.vigente || !GY.rank.length) return "";
+  const top = GY.rank.slice(0,10), me = GY.rank.findIndex(r => r.yo), med = ["🥇","🥈","🥉"];
+  const row = (r,i) => `<div class="grow-r${r.yo?" me":""}"><span class="pos">${med[i] || i+1}</span>${avatar(r.nombre, r.foto)}<b>${esc(r.yo ? "Vos" : r.nombre)}</b><span class="sp"></span><span class="num"><b>${r.ses}</b> ${r.ses===1?"entreno":"entrenos"}</span><span class="note">${r.series} series</span></div>`;
+  return `<div class="card grank"><div class="eyebrow">${IC("trophy","xs")} Ranking de ${esc(g.nombre)} · esta semana</div>
+    ${top.map(row).join("")}${me>=10 ? `<div class="grow-r sep">…</div>` + row(GY.rank[me], me) : ""}
+    <p class="note" style="margin:6px 0 0">Solo se muestra tu nombre y cuántas veces entrenaste.</p></div>`;
+}
+function gymOwnerHTML(){
+  const g = RL.gym; if(!g || g.rol!=="dueno") return "";
+  if(!g.vigente) return `<div class="banner"><b>El plan de ${esc(g.nombre)} venció${g.vence ? " el " + esc(fmtDate(g.vence)) : ""}.</b> Tus entrenadores y socios siguen guardados: cuando se renueve, vuelven a tener acceso.</div>`;
+  const P = GY.panel || {entrenadores:[], socios:[]}, ent = P.entrenadores || [], soc = P.socios || [];
+  const act = soc.filter(s => s.ses > 0).length, hoy = iso(new Date());
+  const code = (t, c, lbl, sub) => `<div class="gcode"><div><div class="eyebrow">${lbl}</div><b class="num">${esc(c||"—")}</b><small>${sub}</small></div>
+    <div class="btns"><button class="btn ghost small" data-gy="invite" data-t="${t}" data-c="${esc(c||"")}">${IC("share-2","sm")} Invitar</button><button class="btn ghost small" data-gy="newcode" data-t="${t}">Cambiar</button></div></div>`;
+  const hace = d => { if(!d) return "nunca"; const n = Math.round((parse(hoy) - parse(d)) / 864e5); return n<=0 ? "hoy" : n===1 ? "ayer" : `hace ${n} días`; };
+  const ms = g.max_socios || 0, libres = ms - soc.length, pl = GYM_PLANES[g.plan] || null, sig = {S:"Mediano", M:"Grande", L:"a medida"}[g.plan] || "más grande";
+  const aviso = !ms ? "" : libres <= 0 ? `<div class="banner gwarn"><b>Llegaste al máximo de ${ms} socios de tu plan${pl?.socios ? " " + pl.n : ""}.</b> Los socios nuevos no pueden sumarse hasta que pases al plan ${sig}. <a href="precios.html#gimnasio">Ver planes</a></div>`
+    : libres <= Math.max(5, Math.ceil(ms*.1)) ? `<div class="banner gwarn"><b>${libres===1 ? "Te queda 1 lugar" : `Te quedan ${libres} lugares`} para socios.</b> Cuando se llene, nadie más puede sumarse: pasate al plan ${sig}. <a href="precios.html#gimnasio">Ver planes</a></div>` : "";
+  return `<h2>${esc(g.nombre)}</h2>${aviso}
+    <div class="tiles gstats"><div class="tile"><div class="v">${soc.length}${ms ? `<small>/${ms}</small>` : ""}</div><div class="k">socios${pl?.socios ? " · plan " + pl.n : ""}</div><div class="meter" style="margin-top:6px"><i style="width:${ms ? Math.min(100, soc.length/ms*100) : 0}%;${libres<=0?"background:var(--signal)":""}"></i></div></div><div class="tile"><div class="v">${act}</div><div class="k">entrenaron esta semana</div></div><div class="tile"><div class="v">${ent.length}<small>/${g.max_entrenadores||"–"}</small></div><div class="k">entrenadores</div></div></div>
+    <div class="card gcodes">${code("socios", g.codigo_socios, "Código para socios", "Lo das en recepción o lo pegás en el grupo de WhatsApp del gimnasio.")}${code("staff", g.codigo_staff, "Código para entrenadores", "Solo para tu equipo: les activa la cuenta de entrenador mientras el gimnasio esté al día.")}</div>
+    <h3 class="grp">Entrenadores</h3>
+    <div class="card glist">${ent.map(e => `<div class="grow-r">${avatar(e.nombre, e.foto, "var(--food)")}<span><b>${esc(e.nombre || e.email || "Entrenador")}</b><small>${e.alumnos} ${e.alumnos===1?"alumno":"alumnos"} · código ${esc(e.codigo)}</small></span><span class="sp"></span><button class="btn ghost small danger" data-gy="quitar" data-id="${esc(e.user_id)}">Quitar</button></div>`).join("") || `<p class="note">Todavía no hay entrenadores. Pasales el código para entrenadores.</p>`}</div>
+    <h3 class="grp">Socios</h3>
+    <div class="card glist">${soc.map(s => `<div class="grow-r">${avatar(s.nombre, s.foto)}<span><b>${esc(s.nombre || "Socio")}</b><small>${s.entrenador ? "con " + esc(s.entrenador) + " · " : ""}último entreno ${hace(s.ultimo)}</small></span><span class="sp"></span><span class="num gses${s.ses?"":" zero"}">${s.ses}</span><button class="btn ghost small danger" data-gy="quitar" data-id="${esc(s.user_id)}" aria-label="Quitar a ${esc(s.nombre||"socio")}">✕</button></div>`).join("") || `<p class="note">Todavía no hay socios. Compartí el código para socios.</p>`}</div>
+    <p class="note">Ves cuántas veces entrena cada socio y la fecha del último entreno. No ves sus comidas, pesos ni notas.</p>`;
+}
+async function gyAct(el){
+  const a = el.dataset.gy, id = el.dataset.id;
+  const run = async (fn, ok) => { try { await fn(); if(ok) toast(ok); } catch(e){ toast(sbErr(e).replace(/^.*?:\s*/, "") || "No se pudo.", true); } };
+  if(a==="panel") return showView("amigos");
+  if(a==="join") return run(async () => {
+    const c = ($("#gyCode")?.value || "").trim().toUpperCase(); if(!c) throw new Error("Escribí el código del gimnasio.");
+    const r = await sb.rpc("unirme_gimnasio", {p_codigo:c}); if(r.error) throw r.error;
+    GY.pending = ""; try { sessionStorage.removeItem("planfit-gym"); } catch(e){}
+    await loadRoles();
+    toast(r.data?.tipo==="entrenador" ? `¡Listo! Tu cuenta de entrenador quedó activa con ${r.data.nombre}.` : `¡Bienvenido a ${r.data?.nombre || "tu gimnasio"}! Ya estás en el ranking.`);
+  });
+  if(a==="leave") return armConfirm(el, "¿Salir? Tocá de nuevo", () => run(async () => { const r = await sb.rpc("salir_gimnasio"); if(r.error) throw r.error; await loadRoles(); }, "Saliste del gimnasio."));
+  if(a==="invite"){
+    const c = el.dataset.c, staff = el.dataset.t==="staff";
+    const txt = staff ? `Sumate como entrenador de ${RL.gym.nombre} en ${B0.nombre}: entrá a ${gymLink(c)} (código ${c}).`
+                      : `¡Sumate a ${RL.gym.nombre} en ${B0.nombre}! Registrá tus entrenos y competí en el ranking del gimnasio: ${gymLink(c)} (código ${c}).`;
+    if(navigator.share){ try { await navigator.share({text:txt}); return; } catch(e){ if(e?.name==="AbortError") return; } }
+    navigator.clipboard?.writeText(txt).then(() => toast("Invitación copiada. Pegala en WhatsApp."), () => toast(txt)); if(!navigator.clipboard) toast(txt);
+    return;
+  }
+  if(a==="newcode") return armConfirm(el, "El viejo deja de andar. ¿Seguro?", () => run(async () => { const r = await sb.rpc("gimnasio_codigo", {p_tipo:el.dataset.t}); if(r.error) throw r.error; await gymLoad(); renderAmigos(); }, "Código nuevo listo."));
+  if(a==="quitar") return armConfirm(el, "¿Quitar? Tocá de nuevo", () => run(async () => { const r = await sb.rpc("gimnasio_quitar", {p_user:id}); if(r.error) throw r.error; await gymLoad(); renderAmigos(); }, "Listo, ya no está en el gimnasio."));
+  // ---- administrador ----
+  const say2 = (t,e) => { const m = $("#msgAdmin"); if(m){ m.textContent = t; m.classList.toggle("err", !!e); } if(t) toast(t, e); };
+  try {
+    if(a==="admList"){ await gymAdmLoad(); renderEditor(); return; }
+    if(a==="admNew"){
+      const n = ($("#agNombre")?.value || "").trim(), m = ($("#agMail")?.value || "").trim(), v = $("#agVence")?.value || null;
+      if(!n || !m) return say2("Completá el nombre del gimnasio y el mail del dueño.", true);
+      const r = await sb.rpc("admin_crear_gimnasio", {p_nombre:n, p_email:m, p_vence:v}); if(r.error) throw r.error;
+      const pk = $("#agPlan")?.value || "S", pp = GYM_PLANES[pk];
+      if(pp.socios){ const u = await sb.from("gimnasios").update({plan:pk, max_socios:pp.socios, max_entrenadores:pp.ent}).eq("id", r.data); if(u.error) throw u.error; }
+      await gymAdmLoad(); GY.admEdit = {...GY.adm.find(x => x.id===r.data)}; renderEditor(); say2("Gimnasio creado. Cargale la marca y pasale los códigos al dueño."); return;
+    }
+    if(a==="admRenew"){ const g = GY.adm.find(x => x.id===id); if(!g) return;
+      const base = g.vence && g.vence >= iso(new Date()) ? g.vence : iso(new Date()), d = parse(base); d.setMonth(d.getMonth()+1);
+      const r = await sb.from("gimnasios").update({vence:iso(d), activo:true}).eq("id", id); if(r.error) throw r.error;
+      await gymAdmLoad(); renderEditor(); say2(`Renovado: ${g.nombre} pagó hasta ${fmtDate(iso(d))}.`); return; }
+    if(a==="admEdit"){ GY.admEdit = {...GY.adm.find(x => x.id===id)}; renderEditor(); return; }
+    if(a==="admCancel"){ GY.admEdit = null; renderEditor(); return; }
+    if(a==="admNoLogo"){ GY.admEdit.logo = null; renderEditor(); return; }
+    if(a==="admSave"){
+      const ed = GY.admEdit, f = $("#agLogo")?.files?.[0];
+      const up = {nombre:$("#agEN").value.trim() || ed.nombre, color:$("#agC1").value, color_noche:$("#agC2").value, whatsapp:$("#agWa").value.replace(/\D/g,"") || null,
+        instagram:$("#agIg").value.replace(/^@/,"").trim() || null, max_entrenadores:Math.max(1, Math.min(200, Math.round(num($("#agMax").value)||5))), max_socios:Math.max(1, Math.min(100000, Math.round(num($("#agMaxS").value)||100))), plan:$("#agEPlan").value,
+        vence:$("#agV").value || null, activo:$("#agAct").checked, logo: f ? await resizeImg(f) : (ed.logo || null)};
+      const pp = GYM_PLANES[up.plan]; if(pp?.socios && GYM_PLANES[ed.plan||"S"] !== pp){ up.max_socios = pp.socios; up.max_entrenadores = pp.ent; }
+      const r = await sb.from("gimnasios").update(up).eq("id", ed.id); if(r.error) throw r.error;
+      GY.admEdit = null; await gymAdmLoad(); renderEditor(); say2("Gimnasio guardado."); loadRoles().catch(() => {}); return;
+    }
+  } catch(e){ say2(sbErr(e).replace(/^.*?:\s*/, ""), true); }
+}
+async function gymAdmLoad(){
+  const g = await sb.from("gimnasios").select("*").order("creado", {ascending:false}); if(g.error){ GY.adm = []; return; }
+  const ids = [...new Set((g.data||[]).map(x => x.dueno_id))];
+  const p = ids.length ? await sb.from("perfiles").select("user_id,email,nombre").in("user_id", ids) : {data:[]};
+  GY.adm = (g.data||[]).map(x => ({...x, dueno:(p.data||[]).find(q => q.user_id===x.dueno_id) || null}));
+}
+function gymAdminHTML(){
+  if(!isAdmin() || !GY.ok) return "";
+  const vig = g => g.activo && (!g.vence || g.vence >= iso(new Date())), ed = GY.admEdit;
+  let h = `<div class="typecard"><h3>Gimnasios</h3>
+    <div class="grid2">${fld("Nombre del gimnasio", `<input id="agNombre" maxlength="40" placeholder="Ej: Distrito Fitness">`)}${fld("Mail del dueño (tiene que haber entrado una vez)", `<input id="agMail" type="email" placeholder="dueño@gmail.com">`)}
+    ${fld("Pagó hasta", `<input id="agVence" type="date" value="${addDays(iso(new Date()), 30)}">`)}${fld("Plan", gymPlanSel("agPlan", "S"))}</div>
+    <div class="btns"><button class="btn ghost small" data-gy="admNew">Crear gimnasio</button><button class="btn ghost small" data-gy="admList">Actualizar lista</button></div>
+    <div class="hist">${GY.adm.map(g => `<div class="h-item"><div class="h-top"><b>${esc(g.nombre)}</b><span class="tag ${vig(g)?"cls":""}">${vig(g) ? "Activo" : "Vencido"}</span></div>
+      <div class="h-det">Dueño: ${esc(g.dueno?.email || "?")} · socios <b class="num">${esc(g.codigo_socios)}</b> · entrenadores <b class="num">${esc(g.codigo_staff)}</b> · plan ${esc(GYM_PLANES[g.plan]?.n || g.plan || "?")}: hasta ${g.max_socios ?? "?"} socios y ${g.max_entrenadores} entrenadores${g.vence ? ` · <b class="${vig(g)?"":"down"}">${vig(g) ? "pagó hasta" : "venció el"} ${esc(fmtDate(g.vence))}</b>` : " · sin vencimiento"}</div>
+      <div class="h-act"><button class="btn ghost small" data-gy="admRenew" data-id="${esc(g.id)}">+1 mes</button><button class="btn ghost small" data-gy="admEdit" data-id="${esc(g.id)}">Editar</button></div></div>`).join("") || `<p class="note">Todavía no hay gimnasios.</p>`}</div>`;
+  if(ed) h += `<div class="typecard" style="margin-top:10px"><h3>Editar ${esc(ed.nombre)}</h3>
+    <div class="grid2">${fld("Nombre", `<input id="agEN" value="${esc(ed.nombre)}" maxlength="40">`)}${fld("Plan", gymPlanSel("agEPlan", ed.plan || "S"))}${fld("Máximo de socios", `<input id="agMaxS" class="n" inputmode="numeric" value="${esc(ed.max_socios ?? 100)}">`)}${fld("Máximo de entrenadores", `<input id="agMax" class="n" inputmode="numeric" value="${esc(ed.max_entrenadores)}">`)}
+    ${fld("Color", `<input id="agC1" type="color" value="${esc(hexOk(ed.color)?ed.color:"#E2570E")}">`)}${fld("Color de noche", `<input id="agC2" type="color" value="${esc(hexOk(ed.color_noche)?ed.color_noche:"#FF7A33")}">`)}
+    ${fld("WhatsApp", `<input id="agWa" inputmode="numeric" value="${esc(ed.whatsapp||"")}">`)}${fld("Instagram (sin @)", `<input id="agIg" value="${esc(ed.instagram||"")}">`)}
+    ${fld("Pagó hasta (vacío = sin vencimiento)", `<input id="agV" type="date" value="${esc(ed.vence||"")}">`)}</div>
+    ${fld("Logo (cuadrado)", `<input id="agLogo" type="file" accept="image/*">`)}
+    ${ed.logo ? `<div class="list-row"><img src="${esc(ed.logo)}" alt="Logo actual" style="width:56px;height:56px;border-radius:12px;object-fit:cover"><button class="btn ghost small" data-gy="admNoLogo">Quitar logo</button></div>` : ""}
+    <label class="chk"><input type="checkbox" id="agAct"${ed.activo?" checked":""}> Activo</label>
+    <div class="btns"><button class="btn main small" style="width:auto" data-gy="admSave">Guardar</button><button class="btn ghost small" data-gy="admCancel">Cancelar</button></div></div>`;
+  return h + "</div>";
+}
+
 // ---- administrador ----
 async function adminSearch(q){
-  let req = sb.from("perfiles").select("user_id,nombre,email,rol").order("creado", {ascending:false}).limit(40);
+  let req = sb.from("perfiles").select("*").order("creado", {ascending:false}).limit(40);
   if(q) req = req.ilike("email", `%${q}%`);
   const [r, e] = await Promise.all([req, sb.from("entrenadores").select("*")]);
   if(r.error) throw r.error;
@@ -2134,14 +2472,14 @@ function adminBlock(){
   if(!isAdmin()) return "";
   const ed = RL.adminEdit;
   const in30 = addDays(iso(new Date()), 30);
-  let body = (RL.pend?.length ? `<div class="banner"><b>${RL.pend.length} ${RL.pend.length===1?"solicitud":"solicitudes"} para ser entrenador</b>${RL.pend.map(so => `<div class="typecard" style="color:var(--ink)">
+  let body = pedidosAdminHTML() + (RL.pend?.length ? `<div class="banner"><b>${RL.pend.length} ${RL.pend.length===1?"solicitud":"solicitudes"} para ser entrenador</b>${RL.pend.map(so => `<div class="typecard" style="color:var(--ink)">
       <b>${esc(so.marca)}</b><span class="note">${esc([so.whatsapp && "WhatsApp " + so.whatsapp, so.instagram && "@" + so.instagram, fmtDate(so.creado.slice(0,10))].filter(Boolean).join(" · "))}</span>
       ${so.mensaje ? `<p class="note">“${esc(so.mensaje)}”</p>` : ""}
       <div class="list-row">${fld("Pagó hasta", `<input type="date" id="apV-${esc(so.user_id)}" value="${in30}">`)}<button class="btn ghost small" data-sol="approve" data-id="${esc(so.user_id)}">Aprobar</button><button class="btn ghost small danger" data-sol="reject" data-id="${esc(so.user_id)}">Rechazar</button></div></div>`).join("")}</div>` : "")
     + `<div class="list-row">${fld("Buscar por mail", `<input id="adQ" placeholder="mail o parte del mail">`)}<button class="btn ghost small" data-ad="search">Buscar</button></div>
-    <div class="hist">${RL.adminList.map(p => `<div class="h-item"><div class="h-top"><b>${esc(p.nombre || p.email || "Sin nombre")}</b><span class="tag ${vigente(p.ent)?"cls":""}">${esc(vigente(p.ent) ? "Entrenador" : (p.ent ? "Entrenador vencido" : p.rol))}</span></div>
+    <div class="hist">${RL.adminList.map(p => `<div class="h-item"><div class="h-top"><b>${esc(p.nombre || p.email || "Sin nombre")}</b><span class="tag ${vigente(p.ent)?"cls":""}">${esc(vigente(p.ent) ? "Entrenador" : (p.ent ? "Entrenador vencido" : p.rol))}</span>${p.nivel && p.nivel!=="gratis" ? `<span class="nb nb-${esc(p.nivel)}">${NIVN[p.nivel]||""}${p.nivel_vence ? " · " + esc(fmtDate(p.nivel_vence)) : ""}</span>` : ""}</div>
       <div class="h-det">${esc(p.email || "")}${p.ent ? ` · ${esc(p.ent.marca)} · código ${esc(p.ent.codigo)}` : ""}${p.ent ? (p.ent.vence ? ` · <b class="${vigente(p.ent)?"":"down"}">${vigente(p.ent) ? "pagó hasta" : "venció el"} ${esc(fmtDate(p.ent.vence))}</b>` : " · sin vencimiento") : ""}</div>
-      <div class="h-act">${p.ent ? `<button class="btn ghost small" data-ad="renew" data-id="${esc(p.user_id)}">+1 mes</button><button class="btn ghost small" data-ad="edit" data-id="${esc(p.user_id)}">Editar marca</button>` : `<button class="btn ghost small" data-ad="make" data-id="${esc(p.user_id)}">Hacer entrenador</button>`}</div></div>`).join("") || `<p class="note">Tocá Buscar para ver los usuarios.</p>`}</div>`;
+      <div class="h-act">${p.ent ? `<button class="btn ghost small" data-ad="renew" data-id="${esc(p.user_id)}">+1 mes</button><button class="btn ghost small" data-ad="edit" data-id="${esc(p.user_id)}">Editar marca</button>` : `<button class="btn ghost small" data-ad="make" data-id="${esc(p.user_id)}">Hacer entrenador</button>`}${"nivel" in p ? (p.nivel==="gratis" ? `<button class="btn ghost small" data-nv="give" data-n="plus" data-id="${esc(p.user_id)}">Dar Plus 1 mes</button><button class="btn ghost small" data-nv="give" data-n="pro" data-id="${esc(p.user_id)}">Dar Pro 1 mes</button>` : `<button class="btn ghost small" data-nv="give" data-n="gratis" data-id="${esc(p.user_id)}">Pasar a Gratis</button>`) : ""}</div></div>`).join("") || `<p class="note">Tocá Buscar para ver los usuarios.</p>`}</div>`;
   if(ed){
     body += `<div class="typecard"><h3>Marca de ${esc(ed.marca)}</h3>
       <div class="grid2">${fld("Nombre de la marca", `<input id="adMarca" value="${esc(ed.marca)}" maxlength="30">`)}${fld("Código", `<input id="adCodigo" class="n" value="${esc(ed.codigo)}" maxlength="8">`)}
@@ -2153,6 +2491,7 @@ function adminBlock(){
       <label class="chk"><input type="checkbox" id="adActivo"${ed.activo?" checked":""}> Activo (si lo apagás, sus alumnos vuelven a ver ${esc(B0.nombre)})</label>
       <div class="btns"><button class="btn main small" style="width:auto" data-ad="save">Guardar marca</button><button class="btn ghost small" data-ad="cancel">Cancelar</button></div></div>`;
   }
+  body += gymAdminHTML();
   return det("admin", "Administración", "Solo vos", body + `<div class="msg" id="msgAdmin" role="status"></div>`);
 }
 function resizeImg(file, size=256){
@@ -2652,6 +2991,7 @@ function addMyFood(f){
 }
 async function calcMeal(si){
   const s = cfg.meals.slots[si]; if(!s) return;
+  if(!needs("plus", "Calcular comidas escribiendo")) return;
   const ta = document.getElementById("t-"+s.k), text = ta?.value || "";
   if(!text.trim()){ sayFood("Escribí qué comiste, por ejemplo: 200 g de pollo con ensalada y 50 g de arroz.", true); return; }
   let items = splitItems(text).map(parseItem);
@@ -2679,6 +3019,7 @@ async function calcMeal(si){
   sayFood(nuevos.length ? `Guardé en Mis alimentos: ${nuevos.join(", ")}. Podés cambiarle el nombre ahí.` : (bad.length ? "Calculado, pero hay alimentos que no reconocí: revisá el detalle." : "Calculado. Podés corregir los números a mano."), !!bad.length && !nuevos.length);
 }
 function myFoodsBlock(){
+  if(!tiene("plus")) return lockCard("plus", "Mis alimentos y código de barras", "Guardá tus comidas de siempre con nombre propio y buscá envasados por su código.");
   const list = cfg.alimentos || [];
   return `<details class="cfg" data-key="misalim"${state.open.has("misalim")?" open":""}><summary>Mis alimentos<small>${list.length} guardados</small></summary><div class="cfg-in">
     <p class="note">Escribí el código de barras de un envasado (los números debajo de las barras) y lo busco en Open Food Facts. Después lo usás escribiendo su nombre, por ejemplo «1 yogur de la mañana».</p>
@@ -2809,7 +3150,7 @@ function renderAll(){
   renderHead(); renderWeek(); renderTypes(); renderHero();
   if(!document.activeElement?.closest?.("#form")) renderForm(); else updateBurn();
   if(!document.activeElement?.closest?.("#meals")) renderMeals();
-  renderBalance(); renderHist(); renderPlanRead(); renderWeekCard(); renderCmp();
+  renderBalance(); renderHist(); renderPlanRead(); renderWeekCard(); renderCmp(); applyNivelUI();
 }
 function afterCfg(editor){
   saveCfg();
@@ -3118,6 +3459,10 @@ function importObj(o){
 function checkHash(){
   const co = location.hash.match(/^#coach=([A-Za-z0-9]{4,8})$/);
   if(co){ RL.pendingCoach = co[1].toUpperCase(); try { sessionStorage.setItem("planfit-coach", RL.pendingCoach); } catch(e){} clearHash(); state.open.add("micoach"); showView("plan"); return; }
+  const pgd = location.hash.match(/^#pagado=(plus|pro)(-anual|-mensual)?$/);
+  if(pgd){ try { sessionStorage.setItem("planfit-pagado", pgd[1] + (pgd[2]||"-mensual")); } catch(e){} clearHash(); showView("plan"); if(logged()) loadRoles().catch(() => {}); return; }
+  const gy = location.hash.match(/^#gym=([A-Za-z0-9]{4,8})$/);
+  if(gy){ GY.pending = gy[1].toUpperCase(); try { sessionStorage.setItem("planfit-gym", GY.pending); } catch(e){} clearHash(); state.open.add("migym"); showView("plan"); return; }
   const g = location.hash.match(/^#grupo=([A-Za-z0-9-]{6,8})$/);
   if(g){ AM.invite = normCode(g[1]); clearHash(); showView("amigos"); return; }
   const m = location.hash.match(/^#plan=([A-Za-z0-9_-]+)$/); if(!m) return;
@@ -3211,6 +3556,7 @@ document.addEventListener("click", ev => {
   if(el.dataset.co){ coAct(el); return; }
   if(el.dataset.ad){ adAct(el); return; }
   if(el.dataset.sol){ solAct(el); return; }
+  if(el.dataset.gy){ gyAct(el); return; }
   if(el.dataset.cm){ sendComment(el); return; }
   if(el.dataset.w==="import"){ importWatch(); return; }
   if(el.dataset.calcmeal){ calcMeal(+el.dataset.calcmeal); return; }
@@ -3295,7 +3641,7 @@ function showView(v){
   movePill();
   if(v==="comidas") renderMeals();
   if(v==="balance") renderBalance();
-  if(v==="plan"){ renderPlanRead(); renderEditor(); if(isAdmin() && !RL.adminList.length) adminSearch("").catch(() => {}); }
+  if(v==="plan"){ renderPlanRead(); renderEditor(); if(isAdmin() && !RL.adminList.length) adminSearch("").catch(() => {}); if(isAdmin() && GY.ok && !GY.adm.length) gymAdmLoad().then(() => state.view==="plan" && renderEditor()).catch(() => {}); }
   if(v==="amigos") amOpen();
   window.scrollTo(0,0);
 }
