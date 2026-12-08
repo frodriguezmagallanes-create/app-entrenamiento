@@ -36,7 +36,7 @@ window.BRAND = {
   // links: pegá entre las comillas el link de cada plan de suscripción de Mercado Pago.
   // Si un link queda vacío, el botón abre un mensaje a tu WhatsApp o Instagram de contacto.
   pagos: {
-    precios: { plus: 2900, pro: 4900 },
+    precios: { plus: 3900, pro: 5900 },
     mesesRegalo: 2,                                   // meses de regalo en el plan anual (0 = sin plan anual)
     plus: { mensual: "https://mpago.la/2XquBQA", anual: "https://mpago.la/1DiM4hW" },
     pro:  { mensual: "https://mpago.la/1Zwz5H2", anual: "https://mpago.la/2yUcgAG" }
@@ -205,6 +205,11 @@ textarea{min-height:64px;resize:vertical}
 .tag.cls{background:var(--signal);color:var(--signal-ink)}
 .h-det{font-size:14px;color:var(--mute)}
 .h-act{display:flex;gap:8px;justify-content:flex-end}
+.vcs{display:flex;flex-wrap:wrap;gap:8px}.vcs .btn{text-decoration:none}
+.fundb{display:grid;gap:4px;margin:10px 0;padding:14px 16px;border-radius:18px;text-decoration:none;color:var(--ink);background:var(--panel);box-shadow:0 0 0 2px var(--signal),var(--glow)}
+.fundb .k{font:800 11.5px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--signal)}.fundb b{font:800 16px var(--body)}
+.adrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}.adrow .adl{font:700 12.5px var(--body);color:var(--mute);min-width:96px}
+.adrow select,.adrow input[type=date]{width:auto;min-width:0;flex:0 1 150px;height:38px;padding:0 10px}.adrow .chk{margin:0}.adn{margin:4px 0 0}
 .empty{border:1px dashed var(--line);border-radius:8px;padding:18px;color:var(--mute);text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
 .empty b{color:var(--ink)}
 h2.sect{font-size:20px;margin-top:4px}
@@ -654,6 +659,9 @@ body.wk-on .timer{display:none!important}
 .ups-h{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}.ups-h h2{font-size:30px;margin-top:4px}
 .upg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:520px){.upg{grid-template-columns:1fr}}
+.demobar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;justify-content:space-between;padding:7px 8px 7px 16px;background:var(--signal);color:#fff;font:600 13px/1.3 var(--body);text-align:center}
+.demobar span{text-align:left}.demobar label{display:flex;align-items:center;gap:8px}.demobar select{height:32px;border-radius:10px;border:0;padding:0 8px;font:700 13px var(--body);background:rgba(0,0,0,.22);color:#fff;width:auto}.demobar option{color:#000}.demobar a{color:#fff;background:rgba(0,0,0,.22);padding:7px 12px;border-radius:999px;text-decoration:none;font-weight:800;white-space:nowrap}
+.legal{font-size:12px}.legal a{color:inherit;text-decoration:underline}
 .upts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .upt{background:var(--panel);border:0;border-radius:20px;box-shadow:var(--shadow);padding:14px;text-align:left;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:box-shadow .2s ease-out,transform .12s ease-out}
 .upt:active{transform:scale(.97)}
@@ -816,6 +824,118 @@ header.top h1{font-size:26px;white-space:nowrap;overflow:hidden;text-overflow:el
 </div></nav>
 
 <script>
+(function(){
+  var q = (location.search + location.hash).toLowerCase(), m = q.match(/[?&#]demo(?:=([a-z]+))?(?:[&#]|$)/);
+  if(!m) return;
+  var k0 = m[1]||"", kind = /entrenador|coach|profe/.test(k0) ? "entrenador" : /^(gratis|plus|alumno|socio)$/.test(k0) ? k0 : /gimnasio|gym|dueno/.test(k0) ? "gimnasio" : "usuario";
+  window.PF_DEMO = kind;
+  var MOCK = function(db){
+ const KEYS={grupos:['codigo'],miembros:['grupo','user_id'],marcas:['user_id','ejercicio'],perfiles:['user_id'],datos:['user_id'],sesiones:['user_id','id'],comidas:['user_id','fecha'],entrenadores:['user_id'],planes:['id'],asignaciones:['alumno_id'],comentarios:['id'],solicitudes:['user_id']};
+ let seq=0;const cp=x=>JSON.parse(JSON.stringify(x));
+ return function make(who){return {createClient(){let sess={user:who};const ls=[];const fire=ev=>setTimeout(()=>ls.forEach(f=>f(ev,sess)),0);
+ const q=(t)=>{const st={f:[],op:'select',single:false,ret:false,order:null};
+  const b={select(){if(st.op!=='select')st.ret=true;return b},eq(c,v){st.f.push(r=>r[c]===v);return b},neq(c,v){st.f.push(r=>r[c]!==v);return b},in(c,vs){st.f.push(r=>vs.includes(r[c]));return b},gte(c,v){st.f.push(r=>r[c]>=v);return b},
+  ilike(c,v){const re=new RegExp(v.replace(/%/g,'.*'),'i');st.f.push(r=>re.test(r[c]||''));return b},order(c,o){st.order=[c,o?.ascending!==false];return b},limit(){return b},maybeSingle(){st.single=true;return b},
+  insert(d){st.op='insert';st.data=[].concat(d);return b},upsert(d){st.op='upsert';st.data=[].concat(d);return b},update(d){st.op='update';st.data=d;return b},delete(){st.op='delete';return b},
+  then(res,rej){const uid=sess?.user.id;const T=db[t]||(db[t]=[]);const keys=KEYS[t];
+   const def=r=>{const o=cp(r);if(t==='planes'&&!o.id)o.id='p'+(++seq);if(t==='comentarios'){o.id=o.id||'c'+(++seq);o.creado=o.creado||new Date(Date.now()+seq).toISOString()}if(t==='perfiles'&&!o.rol)o.rol='alumno';if(['planes','perfiles'].includes(t)&&!o.actualizado&&t==='planes')o.actualizado=new Date().toISOString();if(!o.user_id&&!['grupos','planes','asignaciones','comentarios','entrenadores'].includes(t))o.user_id=uid;return o};
+   const same=(a,b)=>keys.every(k=>a[k]===b[k]);let out={data:null,error:null};let touched=[];
+   if(st.op==='select'){let r=T.filter(x=>st.f.every(f=>f(x)));if(st.order){const[c,a]=st.order;r=r.slice().sort((x,y)=>(x[c]>y[c]?1:-1)*(a?1:-1))}out.data=st.single?(r[0]?cp(r[0]):null):cp(r);return Promise.resolve(out).then(res,rej)}
+   if(st.op==='insert'){for(const r of st.data.map(def)){if(T.some(x=>same(x,r))){out.error={message:'duplicate key',code:'23505'};break}T.push(r);touched.push(r)}}
+   else if(st.op==='upsert'){for(const r of st.data.map(def)){const i=T.findIndex(x=>same(x,r));if(i>=0){T[i]={...T[i],...r};touched.push(T[i])}else{T.push(r);touched.push(r)}}}
+   else if(st.op==='update'){T.filter(x=>st.f.every(f=>f(x))).forEach(x=>{Object.assign(x,cp(st.data));touched.push(x)})}
+   else if(st.op==='delete'){db[t]=T.filter(x=>!st.f.every(f=>f(x)))}
+   if(st.ret&&!out.error)out.data=st.single?cp(touched[0]||null):cp(touched);
+   return Promise.resolve(out).then(res,rej)}};return b};
+ const rpc=async(fn,args)=>{const uid=sess.user.id;const P=db.perfiles||(db.perfiles=[]);
+  if(fn==='unirme_entrenador'){const e=(db.entrenadores||[]).find(x=>x.codigo.toUpperCase()===args.p_codigo.toUpperCase()&&x.activo);if(!e)return{error:{message:'No existe un entrenador con ese código'}};let p=P.find(x=>x.user_id===uid);if(!p){p={user_id:uid,rol:'alumno'};P.push(p)}p.entrenador_id=e.user_id;return{data:{marca:e.marca},error:null}}
+  if(fn==='desvincular'){const a=args.p_alumno||uid;const p=P.find(x=>x.user_id===a);if(p)p.entrenador_id=null;db.asignaciones=(db.asignaciones||[]).filter(x=>x.alumno_id!==a);return{error:null}}
+  if(globalThis.RPCX&&globalThis.RPCX[fn])return globalThis.RPCX[fn](args,uid,db);
+  return{data:null,error:{message:'Could not find the function public.'+fn}}};
+ return {auth:{getSession:async()=>({data:{session:sess}}),onAuthStateChange(f){ls.push(f)},
+  signInWithOAuth:async()=>{sess={user:who};fire('SIGNED_IN');return{error:null}},linkIdentity:async()=>{sess={user:who};fire('SIGNED_IN');return{error:null}},signOut:async()=>{sess=null;fire('SIGNED_OUT')}},from:q,rpc};}};};};
+  var D = function(n){ var d = new Date(); d.setDate(d.getDate()-n); return d.toISOString().slice(0,10); };
+  var ME = kind==="entrenador" ? {id:"demo-coach", email:"martin@ejemplo.com", is_anonymous:false, user_metadata:{full_name:"Martín Ríos"}}
+         : kind==="gimnasio" ? {id:"demo-owner", email:"dueno@ejemplo.com", is_anonymous:false, user_metadata:{full_name:"Laura Benítez"}}
+                               : {id:"demo-user", email:"sofi@ejemplo.com", is_anonymous:false, user_metadata:{full_name:"Sofía Pérez"}};
+  var EX = {pierna:[["Sentadilla",60],["Prensa",120],["Curl femoral",35],["Gemelos",60]], empuje:[["Press de banca",45],["Press inclinado mancuernas",16],["Press militar",30],["Fondos o tríceps",20]],
+            tiron:[["Dominadas o jalón",45],["Remo",40],["Face pull",20],["Curl de bíceps",12]]};
+  var NAMES = {pierna:"Piernas", empuje:"Empuje · pecho y hombros", tiron:"Tirón · espalda y bíceps"};
+  // sesiones de un alumno: f = factor de fuerza, gap = días sin entrenar, n = semanas
+  function ses(uid, f, gap, weeks){
+    var out = [], order = ["pierna","empuje","tiron"], k = 0;
+    for(var d = weeks*7; d >= gap; d--){
+      var dt = new Date(); dt.setDate(dt.getDate()-d); var wd = dt.getDay();
+      if(wd!==1 && wd!==3 && wd!==5) continue;
+      var t = order[k++ % 3], prog = 1 + (weeks*7-d)/7*0.025, id = D(d)+"_"+t;
+      out.push({user_id:uid, id:id, fecha:D(d), data:{id:id, date:D(d), type:t, tname:NAMES[t], kind:"strength", ts:dt.getTime(), min:"55", kcal:Math.round(300+f*60),
+        ex:EX[t].map(function(e){ var kg = Math.round(e[1]*f*prog/2.5)*2.5; return {n:e[0], sets:[[String(kg),"8"],[String(kg),"8"],[String(kg+2.5),"6"]]}; })}});
+    }
+    return out;
+  }
+  var MON = (function(){ var d = new Date(), w = (d.getDay()+6)%7; d.setDate(d.getDate()-w); return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10); })();
+  function marks(uid, f){
+    var o = [];
+    Object.keys(EX).forEach(function(t){ EX[t].forEach(function(e){ var kg = Math.round(e[1]*f*1.08/2.5)*2.5;
+      o.push({user_id:uid, ejercicio:e[0], categoria:t==="pierna"?"Piernas":t==="empuje"?"Pecho":"Espalda", mejor_kg:kg, mejor_reps:6, mejor_fecha:D(3), semana_kg:kg-2.5, semana_ini:MON, sesiones_semana:1+Math.round(f*10)%3}); }); });
+    return o;
+  }
+  var old = new Date(Date.now()-90*864e5).toISOString();
+  var db = {perfiles:[], entrenadores:[], sesiones:[], comidas:[], comentarios:[], planes:[], asignaciones:[], grupos:[], miembros:[], marcas:[], datos:[], pedidos:[], solicitudes:[]};
+  db.perfiles.push({user_id:ME.id, nombre:ME.user_metadata.full_name, email:ME.email, rol:"alumno", creado:old, nivel:"pro", nivel_vence:D(-200)});
+  var AL = [["a1","Lucía Gómez",.9,0],["a2","Tomás Herrera",1.25,1],["a3","Valentina Ruiz",.8,2],["a4","Joaquín Díaz",1.1,9],["a5","Camila Torres",.85,1],["a6","Nicolás Fernández",1.15,4]];
+  if(kind==="entrenador"){
+    db.entrenadores.push({user_id:ME.id, marca:"Team Martín", codigo:"MARTIN", activo:true, vence:D(-300), whatsapp:"", instagram:""});
+    db.planes.push({id:"p1", entrenador_id:ME.id, nombre:"Fuerza 3 días · base", tipo:"biblioteca", actualizado:old, contenido:{metas:{entrenos:3}}});
+    db.planes.push({id:"p2", entrenador_id:ME.id, nombre:"Hipertrofia 4 días", tipo:"biblioteca", actualizado:old, contenido:{metas:{entrenos:4}}});
+    AL.forEach(function(a, i){
+      var uid = a[0];
+      db.perfiles.push({user_id:uid, nombre:a[1], email:uid+"@ejemplo.com", rol:"alumno", entrenador_id:ME.id, creado:old});
+      db.asignaciones.push({entrenador_id:ME.id, alumno_id:uid, plan_id: i%3===1 ? "p2" : "p1"});
+      db.sesiones = db.sesiones.concat(ses(uid, a[2], a[3], 4));
+      for(var d = 0; d < 6; d++) if((i+d)%3) db.comidas.push({user_id:uid, fecha:D(d), data:{}});
+    });
+    var c = function(al, rol, txt, h){ db.comentarios.push({id:"c"+db.comentarios.length, alumno_id:al, entrenador_id:ME.id, rol_autor:rol, autor_id:rol==="alumno"?al:ME.id, texto:txt, creado:new Date(Date.now()-h*36e5).toISOString()}); };
+    c("a1","entrenador","¡Muy bien la sentadilla de ayer! La semana que viene subimos 2,5 kg.",30);
+    c("a1","alumno","Dale profe, me sentí re bien 💪",26);
+    c("a2","alumno","El press militar me molestó un poco el hombro, ¿lo cambio?",5);
+    c("a4","entrenador","Joaquín, ¿todo bien? Hace unos días que no te veo cargar nada.",20);
+  } else if(kind==="alumno"){
+    var CO = "demo-coach";
+    db.perfiles[0].entrenador_id = CO; db.perfiles[0].nivel = "gratis"; db.perfiles[0].nivel_vence = null;
+    db.perfiles.push({user_id:CO, nombre:"Martín Ríos", email:"martin@ejemplo.com", rol:"entrenador", creado:old});
+    db.entrenadores.push({user_id:CO, marca:"Team Martín", codigo:"MARTIN", activo:true, vence:D(-300), whatsapp:"5491100000000", instagram:"teammartin"});
+    db.planes.push({id:"p1", entrenador_id:CO, nombre:"Fuerza 3 días · base", tipo:"biblioteca", actualizado:old, contenido:{metas:{entrenos:3}}});
+    db.asignaciones.push({entrenador_id:CO, alumno_id:ME.id, plan_id:"p1"});
+    [["entrenador","¡Muy bien la semana, Sofi! El lunes subimos 2,5 kg en sentadilla.",30],["alumno","Dale profe 💪",26],["entrenador","Acordate de anotar el peso de cada serie así veo cómo vas.",4]].forEach(function(x,i){
+      db.comentarios.push({id:"c"+i, alumno_id:ME.id, entrenador_id:CO, rol_autor:x[0], autor_id:x[0]==="alumno"?ME.id:CO, texto:x[1], creado:new Date(Date.now()-x[2]*36e5).toISOString()}); });
+  } else {
+    db.grupos.push({codigo:"GYM-2X7", nombre:"Los del gym"});
+    db.miembros.push({grupo:"GYM-2X7", user_id:ME.id, nombre:"Sofi", peso:62});
+    [["f1","Lucho",82,1.3],["f2","Meli",58,.9],["f3","Facu",76,1.15],["f4","Agus",70,1.05]].forEach(function(x){
+      db.miembros.push({grupo:"GYM-2X7", user_id:x[0], nombre:x[1], peso:x[2]}); db.marcas = db.marcas.concat(marks(x[0], x[3])); });
+  }
+  var GYM = {nombre:"Distrito Demo", rol: kind==="gimnasio" ? "dueno" : "socio", vigente:true, vence:D(-200), color:"#2563EB", color_noche:"#3B82F6", logo:null, whatsapp:"", instagram:"",
+    codigo_socios:"DISTRI", codigo_staff:"STAFF7", max_socios:300, max_entrenadores:8, plan:"M"};
+  var NOM = ["Lucía G.","Tomás H.","Valen R.","Joaco D.","Cami T.","Nico F.","Sofi P.","Agus M.","Fran L.","Juli S.","Mati B.","Rocío A.","Bruno C.","Pili V."];
+  var RANK = NOM.map(function(n,i){ return {nombre:n, foto:null, ses:Math.max(0, 5-Math.floor(i/2.5)), series:Math.max(0, 62-i*4), yo: kind==="socio" && n==="Sofi P."}; });
+  var PANEL = {entrenadores:[{user_id:"e1", nombre:"Martín Ríos", foto:null, alumnos:14, codigo:"MARTIN"},{user_id:"e2", nombre:"Carla Suárez", foto:null, alumnos:9, codigo:"CARLA2"},{user_id:"e3", nombre:"Diego Paz", foto:null, alumnos:6, codigo:"DPAZ01"}],
+    socios: NOM.concat(["Lean K.","Meli O.","Gonza R.","Ari N.","Ceci W.","Pato J.","Uli E.","Vicky H."]).map(function(n,i){ return {user_id:"s"+i, nombre:n, foto:null, entrenador: i%3===0 ? "Martín Ríos" : i%3===1 ? "Carla Suárez" : null, ultimo: i>17 ? D(12+i) : D(i%4), ses: i>17 ? 0 : Math.max(0, 5-Math.floor(i/3))}; })};
+  window.RPCX = {
+    mi_nivel:function(){ return {data: kind==="gratis" || kind==="plus" ? kind : "pro", error:null}; },
+    soy_entrenador_activo:function(){ return {data:kind==="entrenador", error:null}; },
+    entrenador_activo:function(){ return {data:true, error:null}; },
+    mi_gimnasio:function(){ return {data: kind==="socio" || kind==="gimnasio" ? GYM : null, error:null}; },
+    gimnasio_ranking:function(){ return {data:RANK, error:null}; },
+    gimnasio_panel:function(){ return {data:PANEL, error:null}; }
+  };
+  window.supabase = MOCK(db)(ME); window.PF_DEMO_DB = db;
+  var male = kind==="entrenador";
+  window.PF_DEMO_SEED = {ses:ses, f: male ? 1.2 : .95, nombre: male ? "Martín" : kind==="gimnasio" ? "Laura" : "Sofi", sexo: male ? "m" : "f"};
+})();
+
+</script>
+<script>
 {
 /* ---------- constantes ---------- */
 const DAYS = ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
@@ -829,6 +949,7 @@ const SPORT = {run:"Correr", bike:"Bici", row:"Remo", swim:"Natación", other:"O
 const ACT = [[1.2,"Trabajo sentado"],[1.375,"Bastante de pie o caminando"],[1.55,"Trabajo físico"]];
 const REST = {id:"rest", name:"Descanso", short:"Descanso", kind:"rest"};
 const K = {cola:"bitacora-sync-cola", subidos:"bitacora-sync-ids", grupos:"bitacora-en-grupos", cfg:"bitacora-cfg-v1", ses:"bitacora-sesiones-v1", meals:"bitacora-comidas-v1", prev:"bitacora-cfg-anterior"};
+if(window.PF_DEMO) Object.keys(K).forEach(k => K[k] = "demo-" + window.PF_DEMO + "-" + K[k]);
 
 const E = (n,rx,sets,kind,rest,met,bw) => ({n, rx, sets, kind, rest, met, bw:!!bw});
 const emptyPlan = () => Array.from({length:7}, () => ({t:"", h:""}));
@@ -937,6 +1058,30 @@ function firstCfg(){
 }
 
 /* ---------- estado ---------- */
+const DEMO_VIEWS = [["usuario","Usuario Pro"],["plus","Usuario Plus"],["gratis","Usuario Gratis"],["alumno","Alumno de un entrenador"],["socio","Socio de un gimnasio"],["entrenador","Entrenador"],["gimnasio","Dueño de gimnasio"]];
+function demoSeed(){
+  const S = window.PF_DEMO_SEED, c = normCfg({...emptyCfg(), ...TEMPLATES.gym.build()});
+  Object.assign(c.perfil, {nombre:S.nombre, alias:S.nombre, sexo:S.sexo, peso:S.sexo==="f"?62:80, alt:S.sexo==="f"?165:180, edad:S.sexo==="f"?29:34, act:1.375});
+  c.plan = c.plan.map(p => p.t && p.t!=="rest" ? {...p, h:"19:00"} : p);
+  { const d = new Date().getDay(), t = c.types.find(x => x.id===c.plan[d]?.t); if(!t || t.kind!=="strength") c.plan[d] = {t:"empuje", h:"19:00"}; }
+  const ss = S.ses("me", S.f, 1, 5).map(r => r.data);
+  const sl = ["desayuno","almuerzo","merienda","cena"], ml = {};
+  for(let d = 0; d < 7; d++){ const f = iso(new Date(Date.now()-d*864e5)), m = {};
+    [[420,28],[780,55],[300,18],[650,48]].forEach((x,j) => { if(d || j < 2) m[sl[j]] = {t:["Avena con banana y yogur","Pollo con arroz y ensalada","Tostadas con queso","Carne con verduras al horno"][j], kcal:x[0]+((d*37+j*53)%90), p:x[1]}; });
+    ml[f] = {date:f, m, agua:d ? 2 : 1.25, chk:{}}; }
+  lsSet(K.cfg, c); lsSet(K.ses, ss); lsSet(K.meals, ml); lsSet(K.grupos, true); lsSet(K.cola, []); lsSet(K.subidos, []);
+  lsSet("planfit-bienvenida", true);
+  (window.PF_DEMO_DB?.planes || []).forEach((p,i) => { p.contenido = {...TEMPLATES[i ? "hyrox" : "gym"].build(), metas:p.contenido.metas}; });
+}
+if(window.PF_DEMO) demoSeed();
+if(window.PF_DEMO) document.addEventListener("DOMContentLoaded", () => {
+  const k = window.PF_DEMO, coach = k==="entrenador" || k==="gimnasio", b = document.createElement("div"); b.className = "demobar";
+  if(lsGet("planfit-admin", false)){
+    b.innerHTML = `<label><b>Viendo como</b> <select aria-label="Ver la app como">${DEMO_VIEWS.map(([v,t]) => `<option value="${v}"${v===k?" selected":""}>${t}</option>`).join("")}</select></label><a href="./">Volver a mi cuenta</a>`;
+    b.querySelector("select").onchange = e => { location.href = "./?demo=" + e.target.value; };
+  } else b.innerHTML = coach ? `<span><b>Demo</b> · ${k==="gimnasio" ? "socios" : "alumnos"} de ejemplo</span><a href="precios.html">Probar ${k==="gimnasio" ? "gratis" : "7 días gratis"}</a>` : `<span><b>Demo</b> · tocá lo que quieras</span><a href="./">Crear mi cuenta</a>`;
+  document.body.prepend(b);
+});
 let cfg = firstCfg();
 let sessions = lsGet(K.ses, []);
 let meals = lsGet(K.meals, {});
@@ -1741,18 +1886,18 @@ function renderLogin(){
   let hide = false; try { hide = sessionStorage.getItem("planfit-nologin")==="1"; } catch(e){}
   box.innerHTML = CLOUD && !logged() && !hide ? `<div class="card coach"><b>Guardá todo en tu cuenta</b>
     <span class="note">Entrá con Google y vas a ver tu plan, tus sesiones y tus grupos en el celu y en cualquier compu. Lo que ya cargaste acá se sube solo.</span>
-    <div class="btns">${gBtn()}<button class="btn ghost small" data-acct="later">Ahora no</button></div></div>` : "";
+    <div class="btns">${gBtn()}<button class="btn ghost small" data-acct="later">Ahora no</button></div><p class="note legal">Al entrar aceptás los <a href="terminos.html" target="_blank">Términos</a> y la <a href="privacidad.html" target="_blank">Privacidad</a>.</p></div>` : "";
   if(state.view==="amigos") renderAmigos();
   if(state.view==="plan") renderEditor();
 }
 function accountBlock(){
   if(!CLOUD) return "";
-  if(!logged()) return det("cuenta", "Cuenta", "Sin cuenta", `<p class="note">Entrá con Google para guardar todo en tu cuenta y usar la app en cualquier dispositivo. Lo que ya cargaste en este navegador se sube solo.</p>${gBtn()}`);
+  if(!logged()) return det("cuenta", "Cuenta", "Sin cuenta", `<p class="note">Entrá con Google para guardar todo en tu cuenta y usar la app en cualquier dispositivo. Lo que ya cargaste en este navegador se sube solo.</p>${gBtn()}<p class="note legal">Al entrar aceptás los <a href="terminos.html" target="_blank">Términos</a> y la <a href="privacidad.html" target="_blank">Privacidad</a>.</p>`);
   const gd = gData();
   return det("cuenta", "Cuenta", user.email || "", `<div class="acct">${gd.foto ? `<img src="${esc(gd.foto)}" alt="" referrerpolicy="no-referrer">` : ""}<div><b>${esc(gd.nombre)}</b><div class="note">${esc(user.email || "")}</div></div></div>
     <p class="note" id="acctSync">${esc(syncState || saveNoteText())}</p>
     <div class="btns"><button class="btn ghost small" data-acct="sync">Actualizar</button><button class="btn ghost small danger" data-acct="logout">Cerrar sesión</button></div>
-    <p class="note">Al cerrar sesión se borra la copia de este navegador; tus datos quedan en tu cuenta.</p>`);
+    <p class="note">Al cerrar sesión se borra la copia de este navegador; tus datos quedan en tu cuenta.</p><p class="note legal"><a href="terminos.html" target="_blank">Términos</a> · <a href="privacidad.html" target="_blank">Privacidad</a> · <a href="precios.html" target="_blank">Precios</a></p>`);
 }
 function acctAct(el){
   const a = el.dataset.acct;
@@ -1954,7 +2099,9 @@ async function loadRoles(){
   const nv = await sb.rpc("mi_nivel"); RL.nivel = nv.error ? "pro" : (nv.data || "gratis");   // sin el SQL de niveles: todo abierto
   const pd = await sb.from("pedidos").select("*").eq("user_id", user.id).maybeSingle(); RL.pedido = pd.error ? null : pd.data;
   if(RL.rol==="admin") await pedidosLoad().catch(() => {}); else RL.pedPend = [];
+  if(!window.PF_DEMO) lsSet("planfit-admin", RL.rol==="admin");
   const so = await sb.from("solicitudes").select("*").eq("user_id", user.id).maybeSingle(); RL.sol = so.data || null;
+  if(!RL.sol || RL.sol.estado!=="pendiente"){ const ft = await sb.rpc("fundadores_tomados"); RL.fundTomados = ft.error ? null : ft.data; }
   if(RL.rol==="admin"){ const pe = await sb.from("solicitudes").select("*").eq("estado", "pendiente").order("creado", {ascending:true}); RL.pend = pe.data || []; } else RL.pend = [];
   const gb = gymBrandRow(), br = gb || RL.coach || (isCoach() ? RL.mine : null), bn = gb ? "" : RL.coachName;
   lsSet("planfit-marca", br ? {row:br, name:bn} : null);
@@ -2047,7 +2194,7 @@ function solicitudBlock(){
   let body;
   if(venc) body = `<p><b>Tu suscripción de entrenador venció${RL.mine.vence ? " el " + esc(fmtDate(RL.mine.vence)) : ""}.</b> Tus planes y alumnos siguen guardados: cuando la renueves, vuelven a aparecer.</p>${avisar}`;
   else if(so && so.estado==="pendiente") body = `<p>Recibimos tu solicitud como <b>${esc(so.marca)}</b>. Te contactamos para coordinar el pago y, apenas se confirme, se activa tu cuenta de entrenador.</p>${avisar}<button class="btn ghost small danger" data-sol="cancel">Cancelar solicitud</button>`;
-  else body = `${so && so.estado==="rechazada" ? `<p class="note">Tu solicitud anterior no fue aprobada. Podés volver a enviarla.</p>` : `<p class="note">Con la cuenta de entrenador armás planes, sumás alumnos con tu código, seguís su progreso y les escribís. La app aparece con tu marca. Es una suscripción mensual: <a href="precios.html">mirá los planes y precios</a>.</p>`}
+  else body = `${so && so.estado==="rechazada" ? `<p class="note">Tu solicitud anterior no fue aprobada. Podés volver a enviarla.</p>` : `<p class="note">Con la cuenta de entrenador armás planes, sumás alumnos con tu código, seguís su progreso y les escribís. La app aparece con tu marca. Es una suscripción mensual: <a href="precios.html">mirá los planes y precios</a>.</p>${fundBanner()}`}
     <div class="grid2">${fld("Nombre de tu marca", `<input id="solMarca" maxlength="40" value="${esc(so?.marca||"")}" placeholder="Ej: Team Martina">`)}${fld("WhatsApp", `<input id="solWa" inputmode="numeric" value="${esc(so?.whatsapp||"")}" placeholder="5491112345678">`)}
     ${fld("Instagram (sin @)", `<input id="solIg" value="${esc(so?.instagram||"")}">`)}</div>
     ${fld("Algo que quieras contarnos (opcional)", `<textarea id="solMsg" maxlength="500" placeholder="Cuántos alumnos tenés, qué entrenás…">${esc(so?.mensaje||"")}</textarea>`)}
@@ -2250,7 +2397,7 @@ function upsell(n, what){
   let o = $("#upsell"); if(!o){ o = document.createElement("div"); o.id = "upsell"; o.className = "upsell"; o.setAttribute("role","dialog"); o.setAttribute("aria-modal","true"); o.setAttribute("aria-label","Planes Plus y Pro"); document.body.appendChild(o); }
   renderUpsell(); requestAnimationFrame(() => o.classList.add("on"));
 }
-function nivelPago(){ const me = RL.perfil || {}; return me.nivel && me.nivel!=="gratis" && me.nivel_vence && me.nivel_vence >= iso(new Date()) ? me.nivel : null; }
+function nivelPago(){ const me = RL.perfil || {}; return me.nivel && me.nivel!=="gratis" && (!me.nivel_vence || me.nivel_vence >= iso(new Date())) ? me.nivel : null; }
 function renderUpsell(){
   const o = $("#upsell"); if(!o) return;
   const anual = UP.per==="anual", meses = 12 - (num(B0.pagos?.mesesRegalo) || 0), pk = UP.pick || UP.want || "plus";
@@ -2266,7 +2413,7 @@ function renderUpsell(){
     <div class="upts" role="group" aria-label="Plan">${tile("plus")}${tile("pro")}</div>
     ${B0.pagos?.mesesRegalo ? `<div class="seg${anual?" r":""}" role="group" aria-label="Forma de pago"><button data-up-per="mensual" aria-pressed="${!anual}">Mensual</button><button data-up-per="anual" aria-pressed="${anual}">Anual · ${B0.pagos.mesesRegalo} meses gratis</button></div>` : ""}
     <div class="upc"><div class="row"><b class="D">${NIVN[pk]}</b><span class="note">${anual ? `${plata(p*meses)} por año` : `${plata(p)} por mes`}</span></div>
-      <ul>${NIV_ITEMS[pk].map(t => `<li>${IC("check","xs")}${t}</li>`).join("")}</ul>${falta}${cta}</div>${why}
+      <ul>${NIV_ITEMS[pk].map(t => `<li>${IC("check","xs")}${t}</li>`).join("")}</ul>${falta}${cta}<p class="note legal">Se renueva solo ${anual?"cada año":"cada mes"}. Cancelás cuando quieras desde Mercado Pago. <a href="terminos.html" target="_blank">Términos</a></p></div>${why}
     ${RL.pedido?.estado==="pendiente" ? `<p class="note">Ya nos avisaste que pagaste ${NIVN[RL.pedido.nivel]} (${esc(RL.pedido.periodo)}). Lo activamos en el día.</p>` : ""}
     ${!logged() ? gBtn() : ""}</div>`;
 }
@@ -2440,10 +2587,10 @@ async function gyAct(el){
       if(pp.socios){ const u = await sb.from("gimnasios").update({plan:pk, max_socios:pp.socios, max_entrenadores:pp.ent}).eq("id", r.data); if(u.error) throw u.error; }
       await gymAdmLoad(); GY.admEdit = {...GY.adm.find(x => x.id===r.data)}; renderEditor(); say2("Gimnasio creado. Cargale la marca y pasale los códigos al dueño."); return;
     }
-    if(a==="admRenew"){ const g = GY.adm.find(x => x.id===id); if(!g) return;
-      const base = g.vence && g.vence >= iso(new Date()) ? g.vence : iso(new Date()), d = parse(base); d.setMonth(d.getMonth()+1);
-      const r = await sb.from("gimnasios").update({vence:iso(d), activo:true}).eq("id", id); if(r.error) throw r.error;
-      await gymAdmLoad(); renderEditor(); say2(`Renovado: ${g.nombre} pagó hasta ${fmtDate(iso(d))}.`); return; }
+    if(a==="admRenew" || a==="admBaja" || a==="admAlta"){ const g = GY.adm.find(x => x.id===id); if(!g) return;
+      const v = $("#agD-"+id)?.value || null, up = a==="admRenew" ? {vence:v, activo:true} : {activo: a==="admAlta"};
+      const r = await sb.from("gimnasios").update(up).eq("id", id); if(r.error) throw r.error;
+      await gymAdmLoad(); renderEditor(); say2(a==="admBaja" ? `${g.nombre} quedó de baja.` : a==="admAlta" ? `${g.nombre} está de alta otra vez.` : `${g.nombre} pagó ${v ? "hasta el " + fmtDate(v) : "sin vencimiento"}.`); return; }
     if(a==="admEdit"){ GY.admEdit = {...GY.adm.find(x => x.id===id)}; renderEditor(); return; }
     if(a==="admCancel"){ GY.admEdit = null; renderEditor(); return; }
     if(a==="admNoLogo"){ GY.admEdit.logo = null; renderEditor(); return; }
@@ -2473,7 +2620,7 @@ function gymAdminHTML(){
     <div class="btns"><button class="btn ghost small" data-gy="admNew">Crear gimnasio</button><button class="btn ghost small" data-gy="admList">Actualizar lista</button></div>
     <div class="hist">${GY.adm.map(g => `<div class="h-item"><div class="h-top"><b>${esc(g.nombre)}</b><span class="tag ${vig(g)?"cls":""}">${vig(g) ? "Activo" : "Vencido"}</span></div>
       <div class="h-det">Dueño: ${esc(g.dueno?.email || "?")} · socios <b class="num">${esc(g.codigo_socios)}</b> · entrenadores <b class="num">${esc(g.codigo_staff)}</b> · plan ${esc(GYM_PLANES[g.plan]?.n || g.plan || "?")}: hasta ${g.max_socios ?? "?"} socios y ${g.max_entrenadores} entrenadores${g.vence ? ` · <b class="${vig(g)?"":"down"}">${vig(g) ? "pagó hasta" : "venció el"} ${esc(fmtDate(g.vence))}</b>` : " · sin vencimiento"}</div>
-      <div class="h-act"><button class="btn ghost small" data-gy="admRenew" data-id="${esc(g.id)}">+1 mes</button><button class="btn ghost small" data-gy="admEdit" data-id="${esc(g.id)}">Editar</button></div></div>`).join("") || `<p class="note">Todavía no hay gimnasios.</p>`}</div>`;
+      <div class="adrow"><span class="adl">Pagó hasta</span><input type="date" id="agD-${esc(g.id)}" value="${esc(g.vence||"")}" aria-label="Gimnasio pagó hasta"><button class="btn ghost small" data-gy="admRenew" data-id="${esc(g.id)}">Guardar</button>${g.activo ? `<button class="btn ghost small danger" data-gy="admBaja" data-id="${esc(g.id)}">Dar de baja</button>` : `<button class="btn ghost small" data-gy="admAlta" data-id="${esc(g.id)}">Dar de alta</button>`}<button class="btn ghost small" data-gy="admEdit" data-id="${esc(g.id)}">Editar</button></div></div>`).join("") || `<p class="note">Todavía no hay gimnasios.</p>`}</div>`;
   if(ed) h += `<div class="typecard" style="margin-top:10px"><h3>Editar ${esc(ed.nombre)}</h3>
     <div class="grid2">${fld("Nombre", `<input id="agEN" value="${esc(ed.nombre)}" maxlength="40">`)}${fld("Plan", gymPlanSel("agEPlan", ed.plan || "S"))}${fld("Máximo de socios", `<input id="agMaxS" class="n" inputmode="numeric" value="${esc(ed.max_socios ?? 100)}">`)}${fld("Máximo de entrenadores", `<input id="agMax" class="n" inputmode="numeric" value="${esc(ed.max_entrenadores)}">`)}
     ${fld("Color", `<input id="agC1" type="color" value="${esc(hexOk(ed.color)?ed.color:"#E2570E")}">`)}${fld("Color de noche", `<input id="agC2" type="color" value="${esc(hexOk(ed.color_noche)?ed.color_noche:"#FF7A33")}">`)}
@@ -2495,6 +2642,32 @@ async function adminSearch(q){
   RL.adminList = (r.data || []).map(p => ({...p, ent:(e.data||[]).find(x => x.user_id===p.user_id) || null}));
   if(state.view==="plan") renderEditor();
 }
+const FUND_LUGARES = 10;
+function fundBanner(){
+  const t = RL.fundTomados; if(t==null || t >= FUND_LUGARES) return "";
+  return `<a class="fundb" href="precios.html#fund"><span class="k">Lugar fundador · quedan ${FUND_LUGARES - t} de ${FUND_LUGARES}</span><b>30 días gratis y el precio congelado para siempre</b><span class="note">Para los primeros ${FUND_LUGARES} entrenadores. Ver la oferta →</span></a>`;
+}
+function adminRow(p){
+  const id = esc(p.user_id), e = p.ent, nv = p.nivel || "gratis";
+  const venceTxt = (v, ok) => v ? `<b class="${ok?"":"down"}">${ok ? "hasta el" : "venció el"} ${esc(fmtDate(v))}</b>` : "sin vencimiento";
+  const nivOk = nv!=="gratis" && (!p.nivel_vence || p.nivel_vence >= iso(new Date()));
+  const head = `<div class="h-top"><b>${esc(p.nombre || p.email || "Sin nombre")}</b>${e?.fundador ? `<span class="tag cls">Fundador</span>` : ""}<span class="tag ${vigente(e)?"cls":""}">${esc(vigente(e) ? "Entrenador" : (e ? "Entrenador de baja" : p.rol))}</span>${nv!=="gratis" ? `<span class="nb nb-${esc(nv)}">${NIVN[nv]||""}</span>` : ""}</div>
+    <div class="h-det">${esc(p.email || "")}${e ? ` · ${esc(e.marca)} · código ${esc(e.codigo)}` : ""}</div>`;
+  const niv = "nivel" in p ? `<div class="adrow"><span class="adl">Plan de la app</span>
+      <select id="anN-${id}" aria-label="Plan de la app">${["gratis","plus","pro"].map(n => `<option value="${n}"${n===nv?" selected":""}>${NIVN[n]}</option>`).join("")}</select>
+      <input type="date" id="anV-${id}" value="${esc(p.nivel_vence||"")}" aria-label="Plan de la app hasta">
+      <button class="btn ghost small" data-ad="niv" data-id="${id}">Guardar</button></div>
+      <p class="note adn">${nv==="gratis" ? "Gratis." : `${NIVN[nv]} ${venceTxt(p.nivel_vence, nivOk)}.`} Fecha vacía = sin vencimiento.</p>` : "";
+  const ent = e ? `<div class="adrow"><span class="adl">Entrenador</span>
+      <input type="date" id="aeV-${id}" value="${esc(e.vence||"")}" aria-label="Entrenador hasta">
+      <label class="chk"><input type="checkbox" id="aeF-${id}"${e.fundador?" checked":""}> Fundador</label>
+      <button class="btn ghost small" data-ad="ent" data-id="${id}">Guardar</button>
+      ${e.activo ? `<button class="btn ghost small danger" data-ad="baja" data-id="${id}">Dar de baja</button>` : `<button class="btn ghost small" data-ad="alta" data-id="${id}">Dar de alta</button>`}
+      <button class="btn ghost small" data-ad="edit" data-id="${id}">Editar marca</button></div>
+      <p class="note adn">${e.activo ? venceTxt(e.vence, vigente(e)) : "De baja: sus alumnos pasan a Gratis."}${e.fundador ? " · Fundador: precio congelado." : ""}</p>`
+    : `<div class="h-act"><button class="btn ghost small" data-ad="make" data-id="${id}">Hacer entrenador</button><button class="btn ghost small" data-ad="make" data-f="1" data-id="${id}">Hacer fundador (30 días)</button></div>`;
+  return `<div class="h-item">${head}${niv}${ent}</div>`;
+}
 function adminBlock(){
   if(!isAdmin()) return "";
   const ed = RL.adminEdit;
@@ -2504,9 +2677,7 @@ function adminBlock(){
       ${so.mensaje ? `<p class="note">“${esc(so.mensaje)}”</p>` : ""}
       <div class="list-row">${fld("Pagó hasta", `<input type="date" id="apV-${esc(so.user_id)}" value="${in30}">`)}<button class="btn ghost small" data-sol="approve" data-id="${esc(so.user_id)}">Aprobar</button><button class="btn ghost small danger" data-sol="reject" data-id="${esc(so.user_id)}">Rechazar</button></div></div>`).join("")}</div>` : "")
     + `<div class="list-row">${fld("Buscar por mail", `<input id="adQ" placeholder="mail o parte del mail">`)}<button class="btn ghost small" data-ad="search">Buscar</button></div>
-    <div class="hist">${RL.adminList.map(p => `<div class="h-item"><div class="h-top"><b>${esc(p.nombre || p.email || "Sin nombre")}</b><span class="tag ${vigente(p.ent)?"cls":""}">${esc(vigente(p.ent) ? "Entrenador" : (p.ent ? "Entrenador vencido" : p.rol))}</span>${p.nivel && p.nivel!=="gratis" ? `<span class="nb nb-${esc(p.nivel)}">${NIVN[p.nivel]||""}${p.nivel_vence ? " · " + esc(fmtDate(p.nivel_vence)) : ""}</span>` : ""}</div>
-      <div class="h-det">${esc(p.email || "")}${p.ent ? ` · ${esc(p.ent.marca)} · código ${esc(p.ent.codigo)}` : ""}${p.ent ? (p.ent.vence ? ` · <b class="${vigente(p.ent)?"":"down"}">${vigente(p.ent) ? "pagó hasta" : "venció el"} ${esc(fmtDate(p.ent.vence))}</b>` : " · sin vencimiento") : ""}</div>
-      <div class="h-act">${p.ent ? `<button class="btn ghost small" data-ad="renew" data-id="${esc(p.user_id)}">+1 mes</button><button class="btn ghost small" data-ad="edit" data-id="${esc(p.user_id)}">Editar marca</button>` : `<button class="btn ghost small" data-ad="make" data-id="${esc(p.user_id)}">Hacer entrenador</button>`}${"nivel" in p ? (p.nivel==="gratis" ? `<button class="btn ghost small" data-nv="give" data-n="plus" data-id="${esc(p.user_id)}">Dar Plus 1 mes</button><button class="btn ghost small" data-nv="give" data-n="pro" data-id="${esc(p.user_id)}">Dar Pro 1 mes</button>` : `<button class="btn ghost small" data-nv="give" data-n="gratis" data-id="${esc(p.user_id)}">Pasar a Gratis</button>`) : ""}</div></div>`).join("") || `<p class="note">Tocá Buscar para ver los usuarios.</p>`}</div>`;
+    <div class="hist">${RL.adminList.map(p => adminRow(p)).join("") || `<p class="note">Tocá Buscar para ver los usuarios.</p>`}</div>`;
   if(ed){
     body += `<div class="typecard"><h3>Marca de ${esc(ed.marca)}</h3>
       <div class="grid2">${fld("Nombre de la marca", `<input id="adMarca" value="${esc(ed.marca)}" maxlength="30">`)}${fld("Código", `<input id="adCodigo" class="n" value="${esc(ed.codigo)}" maxlength="8">`)}
@@ -2519,6 +2690,8 @@ function adminBlock(){
       <div class="btns"><button class="btn main small" style="width:auto" data-ad="save">Guardar marca</button><button class="btn ghost small" data-ad="cancel">Cancelar</button></div></div>`;
   }
   body += gymAdminHTML();
+  body = `<div class="typecard"><h3>Ver la app como…</h3><p class="note">Se abre en otra pestaña con datos de ejemplo. Tu cuenta no se toca, y arriba podés cambiar de vista.</p>
+    <div class="vcs">${DEMO_VIEWS.map(([v,t]) => `<a class="btn ghost small" href="./?demo=${v}" target="_blank" rel="noopener">${t}</a>`).join("")}</div></div>` + body;
   return det("admin", "Administración", "Solo vos", body + `<div class="msg" id="msgAdmin" role="status"></div>`);
 }
 function resizeImg(file, size=256){
@@ -2532,11 +2705,22 @@ async function adAct(el){
     if(a==="search"){ await adminSearch(($("#adQ")?.value || "").trim()); return; }
     if(a==="make"){
       const p = RL.adminList.find(x => x.user_id===id);
-      const ent = {user_id:id, marca:(p?.nombre || "Entrenador").split(" ")[0] + " Coach", codigo:genCode(6), activo:true, vence:addDays(iso(new Date()), 30), color:B0.color, color_noche:B0.colorNoche};
+      const ent = {user_id:id, marca:(p?.nombre || "Entrenador").split(" ")[0] + " Coach", codigo:genCode(6), activo:true, vence:addDays(iso(new Date()), el.dataset.f ? 30 : 7), color:B0.color, color_noche:B0.colorNoche};
+      if(el.dataset.f) ent.fundador = true;
       let r = await sb.from("entrenadores").insert(ent); if(r.error) throw r.error;
       r = await sb.from("perfiles").update({rol:"entrenador"}).eq("user_id", id); if(r.error) throw r.error;
       await adminSearch(""); RL.adminEdit = RL.adminList.find(x => x.user_id===id)?.ent || ent; renderEditor(); say2("Listo: ahora es entrenador. Cargale la marca."); return;
     }
+    if(a==="niv"){ const n = $("#anN-"+id).value, v = $("#anV-"+id).value || null;
+      const r = await sb.from("perfiles").update({nivel:n, nivel_vence: n==="gratis" ? null : v}).eq("user_id", id); if(r.error) throw r.error;
+      await adminSearch(($("#adQ")?.value || "").trim()); say2(n==="gratis" ? "Pasó a Gratis." : `${NIVN[n]} ${v ? "hasta el " + fmtDate(v) : "sin vencimiento"}.`); return; }
+    if(a==="ent" || a==="baja" || a==="alta"){ const e = RL.adminList.find(x => x.user_id===id)?.ent; if(!e) return;
+      const up = a==="ent" ? {vence:$("#aeV-"+id).value || null, fundador:$("#aeF-"+id).checked} : {activo: a==="alta"};
+      if(a==="ent") up.activo = true;
+      const r = await sb.from("entrenadores").update(up).eq("user_id", id); if(r.error) throw r.error;
+      await sb.from("perfiles").update({rol: (up.activo ?? e.activo) ? "entrenador" : "alumno"}).eq("user_id", id).neq("rol", "admin");
+      await adminSearch(($("#adQ")?.value || "").trim());
+      say2(a==="baja" ? `${e.marca} quedó de baja.` : a==="alta" ? `${e.marca} está de alta otra vez.` : `Guardado: ${e.marca} ${up.vence ? "hasta el " + fmtDate(up.vence) : "sin vencimiento"}${up.fundador ? " · fundador" : ""}.`); return; }
     if(a==="edit"){ RL.adminEdit = {...RL.adminList.find(x => x.user_id===id).ent}; renderEditor(); return; }
     if(a==="renew"){ const e = RL.adminList.find(x => x.user_id===id)?.ent; if(!e) return;
       const base = e.vence && e.vence >= iso(new Date()) ? e.vence : iso(new Date()), d = parse(base); d.setMonth(d.getMonth()+1);

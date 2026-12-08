@@ -19,12 +19,17 @@ window.PRECIOS = {
   instagram: "planfit.ar",
   pruebaDias: 7,                   // 0 = sin prueba gratis
   descuentoAnual: 2,               // meses de regalo si paga el año
+  // Lugares fundadores para entrenadores: 30 días gratis y el precio congelado para siempre.
+  // Cuando alguien toma un lugar, sumá 1 en "tomados". Con tomados = lugares, la sección se oculta sola.
+  // "tomados" se cuenta solo desde la app (los entrenadores marcados como Fundador); este número se usa si no hay conexión.
+  fundadores: { lugares: 10, tomados: 0, diasGratis: 30, mp: "https://mpago.la/1uCFEGt" },
+  supabase: { url: "https://mmjcpgsxumjqwodkndwr.supabase.co", key: "sb_publishable_kQQZO6uzrA8K2dIDiKkCqw_NKq9Zvm4" },
   planes: {
     entrenador: { precio: 12000, mp: { mensual: "https://mpago.la/1a3dziM", anual: "https://mpago.la/2GZRqgq" } },
     pro:        { precio: 22000, mp: { mensual: "https://mpago.la/189uBnN", anual: "https://mpago.la/2Xdp1zp" } },
     // Para alumnos que entrenan por su cuenta (los mismos precios y links que en index.html › pagos)
-    alumnoPlus: { precio: 2900,  mp: { mensual: "https://mpago.la/2XquBQA", anual: "https://mpago.la/1DiM4hW" } },
-    alumnoPro:  { precio: 4900,  mp: { mensual: "https://mpago.la/1Zwz5H2", anual: "https://mpago.la/2yUcgAG" } },
+    alumnoPlus: { precio: 3900,  mp: { mensual: "https://mpago.la/2XquBQA", anual: "https://mpago.la/1DiM4hW" } },
+    alumnoPro:  { precio: 5900,  mp: { mensual: "https://mpago.la/1Zwz5H2", anual: "https://mpago.la/2yUcgAG" } },
     // El gimnasio paga según cuántos socios tiene
     gimnasio: { niveles: [
       { id: "S", nombre: "Chico",   socios: 100, entrenadores: 3,  precio: 65000,  mp: { mensual: "https://mpago.la/2XdBCCw", anual: "https://mpago.la/2Vwuyhf" } },
@@ -53,6 +58,18 @@ nav.top .sp{flex:1}
 .lnk{font:700 14px Inter;text-decoration:none;padding:10px 14px;border-radius:999px;background:var(--soft)}
 header.hero{background:var(--hero);color:#fff;border-radius:32px;padding:44px 26px 34px;margin-top:6px;position:relative;overflow:hidden}
 header.hero h1{font-size:clamp(40px,8vw,72px);max-width:12ch}
+.hctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.hcta{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;background:#fff;color:#0E0E10;font:800 15px Inter;text-decoration:none}
+.hcta.ghost{background:rgba(255,255,255,.14);color:#fff}
+.fund{margin:18px 0 6px;border-radius:28px;padding:24px 22px;background:var(--panel);box-shadow:0 0 0 2px var(--signal),var(--glow);display:grid;gap:12px}
+.fund .k{font:800 12px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--signal)}
+.fund h2{margin:0;font-size:28px;line-height:1.05}
+.fund p{margin:0;color:var(--mute);max-width:60ch}
+.fund ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-weight:600}
+.fund ul li::before{content:"✓  ";color:var(--ok);font-weight:900}
+.fund .bar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden}.fund .bar i{display:block;height:100%;background:var(--signal);border-radius:99px}
+.fund .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.fund .left{font:800 15px Inter}
 header.hero p{font:500 17px/1.5 Inter;opacity:.82;max-width:54ch;margin:16px 0 0}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.12);font:700 13px Inter;margin-bottom:18px}
 .bill{display:flex;justify-content:center;margin:26px 0 18px}
@@ -125,7 +142,9 @@ footer{padding:36px 0 50px;text-align:center;font:500 13px Inter;color:var(--mut
     <span class="pill"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></svg> <span id="trialPill">Probalo gratis</span></span>
     <h1 class="D">Tus alumnos entrenan mejor. Vos trabajás menos.</h1>
     <p>Armá planes, seguí a cada alumno serie por serie, escribiles y dejá que compitan entre ellos. Con tu marca, en su celular. Para tus alumnos es gratis.</p>
+    <div class="hctas"><a class="hcta" href="./?demo=entrenador">Ver la demo para entrenadores →</a><a class="hcta ghost" href="./?demo">Demo de la app</a></div>
   </header>
+  <section class="fund" id="fund" hidden></section>
 
   <div class="bill"><div class="seg" role="group" aria-label="Forma de pago"><span class="hl" aria-hidden="true"></span><button aria-pressed="true" data-bill="mensual">Mensual</button><button aria-pressed="false" data-bill="anual">Anual <small id="saveTag"></small></button></div></div>
 
@@ -150,7 +169,7 @@ footer{padding:36px 0 50px;text-align:center;font:500 13px Inter;color:var(--mut
   <section>
     <div class="final"><h2 class="D">¿Lo charlamos?</h2><p style="margin:0;opacity:.82;max-width:46ch">Te mostramos la app en 10 minutos y te ayudamos a cargar tus primeros planes.</p><a class="cta" id="talk" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></svg> Escribinos</a></div>
   </section>
-  <footer><span id="ft">PlanFit</span> · <a href="privacidad.html">Privacidad</a></footer>
+  <footer><span id="ft">PlanFit</span> · <a href="privacidad.html">Privacidad</a> · <a href="terminos.html">Términos</a></footer>
 </div>
 <script>
 const ICO = {"check": "<path d=\"M20 6 9 17l-5-5\" />", "dumbbell": "<path d=\"M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z\" /> <path d=\"m2.5 21.5 1.4-1.4\" /> <path d=\"m20.1 3.9 1.4-1.4\" /> <path d=\"M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z\" /> <path d=\"m9.6 14.4 4.8-4.8\" />", "palette": "<path d=\"M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z\" /> <circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\" /> <circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\" /> <circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\" /> <circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />", "building": "<path d=\"M12 10h.01\" /> <path d=\"M12 14h.01\" /> <path d=\"M12 6h.01\" /> <path d=\"M16 10h.01\" /> <path d=\"M16 14h.01\" /> <path d=\"M16 6h.01\" /> <path d=\"M8 10h.01\" /> <path d=\"M8 14h.01\" /> <path d=\"M8 6h.01\" /> <path d=\"M9 22v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3\" /> <rect x=\"4\" y=\"2\" width=\"16\" height=\"20\" rx=\"2\" />", "chevron-down": "<path d=\"m6 9 6 6 6-6\" />", "smartphone": "<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\" /> <path d=\"M12 18h.01\" />", "sparkles": "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\" /> <path d=\"M20 2v4\" /> <path d=\"M22 4h-4\" /> <circle cx=\"4\" cy=\"20\" r=\"2\" />", "trophy": "<path d=\"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2\" /> <path d=\"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2\" /> <path d=\"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3\" /> <path d=\"M4 22h16\" /> <path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\" /> <path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\" />"};
@@ -227,6 +246,16 @@ $("#trialPill").textContent = P.pruebaDias ? `${P.pruebaDias} días gratis para 
 $("#saveTag").textContent = P.descuentoAnual ? `${P.descuentoAnual} meses gratis` : "";
 document.addEventListener("click", e => { const b = e.target.closest("[data-lv]"); if(!b) return; gl = +b.dataset.lv; render(); });
 document.querySelectorAll("[data-bill]").forEach(b => b.addEventListener("click", () => { bill = b.dataset.bill; document.querySelectorAll("[data-bill]").forEach(x => x.setAttribute("aria-pressed", x===b)); render(); }));
+(async function(){ const F = P.fundadores, el = document.getElementById("fund"); if(!F || !el) return;
+  try { if(P.supabase?.url){ const r = await fetch(P.supabase.url + "/rest/v1/rpc/fundadores_tomados", {method:"POST", headers:{apikey:P.supabase.key, "Content-Type":"application/json"}, body:"{}"}); if(r.ok){ const n = await r.json(); if(Number.isFinite(n)) F.tomados = n; } } } catch(e){}
+  const quedan = Math.max(0, F.lugares - F.tomados); if(!quedan) return;
+  const precio = P.planes.entrenador.precio.toLocaleString("es-AR"), link = F.mp || contacto("Entrenador · lugar fundador");
+  el.innerHTML = `<span class="k">Solo ${F.lugares} lugares · Entrenadores</span><h2 class="D">Lugar fundador</h2>
+    <p>Buscamos a los primeros ${F.lugares} entrenadores para crecer juntos. A cambio de tu opinión sincera y un testimonio si te gusta:</p>
+    <ul><li>${F.diasGratis} días gratis en vez de ${P.pruebaDias}</li><li>$ ${precio} por mes congelado para siempre, aunque suba el precio</li><li>Te ayudamos a cargar tus planes y sumar a tus alumnos</li><li>Las ideas que propongas entran primero en la app</li></ul>
+    <div class="bar" aria-hidden="true"><i style="width:${Math.max(8, F.tomados/F.lugares*100)}%"></i></div>
+    <div class="row"><span class="left">Quedan ${quedan} de ${F.lugares} lugares</span><a class="cta main" style="padding:0 24px" href="${link}" target="_blank" rel="noopener">Quiero mi lugar</a></div>`;
+  el.hidden = false; })();
 render(); window.addEventListener("resize", () => { const seg = document.querySelector(".seg"), on = seg.querySelector('[aria-pressed="true"]'), hl = seg.querySelector(".hl"); hl.style.width = on.offsetWidth + "px"; hl.style.transform = `translateX(${on.offsetLeft - 4}px)`; }); document.fonts?.ready?.then(render);
 if(location.hash==="#gimnasio") setTimeout(() => document.querySelectorAll(".plan")[2]?.scrollIntoView({behavior:"smooth", block:"center"}), 300);
 </script>
