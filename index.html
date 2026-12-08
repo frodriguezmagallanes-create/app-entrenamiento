@@ -205,11 +205,19 @@ textarea{min-height:64px;resize:vertical}
 .tag.cls{background:var(--signal);color:var(--signal-ink)}
 .h-det{font-size:14px;color:var(--mute)}
 .h-act{display:flex;gap:8px;justify-content:flex-end}
+.gvis{margin:10px 0 12px;display:grid;gap:6px}
+.sw{display:flex;align-items:flex-start;gap:12px;cursor:pointer}.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw-ui{flex:none;width:46px;height:28px;border-radius:99px;background:var(--soft);position:relative;transition:background .2s ease-out;margin-top:2px}
+.sw-ui::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .22s cubic-bezier(.23,1,.32,1)}
+.sw input:checked+.sw-ui{background:var(--ok)}.sw input:checked+.sw-ui::after{transform:translateX(18px)}
+.sw input:focus-visible+.sw-ui{outline:2px solid var(--signal);outline-offset:2px}
+.sw b{display:block;font:700 15px var(--body)}.sw small{display:block;color:var(--mute);font:500 13px/1.4 var(--body);margin-top:2px}
+.demol a{color:var(--signal);font-weight:700}
 .vcs{display:flex;flex-wrap:wrap;gap:8px}.vcs .btn{text-decoration:none}
 .fundb{display:grid;gap:4px;margin:10px 0;padding:14px 16px;border-radius:18px;text-decoration:none;color:var(--ink);background:var(--panel);box-shadow:0 0 0 2px var(--signal),var(--glow)}
 .fundb .k{font:800 11.5px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--signal)}.fundb b{font:800 16px var(--body)}
-.adrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}.adrow .adl{font:700 12.5px var(--body);color:var(--mute);min-width:96px}
-.adrow select,.adrow input[type=date]{width:auto;min-width:0;flex:0 1 150px;height:38px;padding:0 10px}.adrow .chk{margin:0}.adn{margin:4px 0 0}
+.ctlrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}.ctlrow .ctl-l{font:700 12.5px var(--body);color:var(--mute);min-width:96px}
+.ctlrow select,.ctlrow input[type=date]{width:auto;min-width:0;flex:0 1 150px;height:38px;padding:0 10px}.ctlrow .chk{margin:0}.ctl-n{margin:4px 0 0}
 .empty{border:1px dashed var(--line);border-radius:8px;padding:18px;color:var(--mute);text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
 .empty b{color:var(--ink)}
 h2.sect{font-size:20px;margin-top:4px}
@@ -926,7 +934,7 @@ header.top h1{font-size:26px;white-space:nowrap;overflow:hidden;text-overflow:el
     soy_entrenador_activo:function(){ return {data:kind==="entrenador", error:null}; },
     entrenador_activo:function(){ return {data:true, error:null}; },
     mi_gimnasio:function(){ return {data: kind==="socio" || kind==="gimnasio" ? GYM : null, error:null}; },
-    gimnasio_ranking:function(){ return {data:RANK, error:null}; },
+    gimnasio_ranking:function(a, uid, d){ var me = d.perfiles.find(function(p){ return p.user_id===uid; }); return {data: me && me.gym_visible===false && kind!=="gimnasio" ? [] : RANK, error:null}; },
     gimnasio_panel:function(){ return {data:PANEL, error:null}; }
   };
   window.supabase = MOCK(db)(ME); window.PF_DEMO_DB = db;
@@ -1070,7 +1078,6 @@ function demoSeed(){
     [[420,28],[780,55],[300,18],[650,48]].forEach((x,j) => { if(d || j < 2) m[sl[j]] = {t:["Avena con banana y yogur","Pollo con arroz y ensalada","Tostadas con queso","Carne con verduras al horno"][j], kcal:x[0]+((d*37+j*53)%90), p:x[1]}; });
     ml[f] = {date:f, m, agua:d ? 2 : 1.25, chk:{}}; }
   lsSet(K.cfg, c); lsSet(K.ses, ss); lsSet(K.meals, ml); lsSet(K.grupos, true); lsSet(K.cola, []); lsSet(K.subidos, []);
-  lsSet("planfit-bienvenida", true);
   (window.PF_DEMO_DB?.planes || []).forEach((p,i) => { p.contenido = {...TEMPLATES[i ? "hyrox" : "gym"].build(), metas:p.contenido.metas}; });
 }
 if(window.PF_DEMO) demoSeed();
@@ -1296,7 +1303,8 @@ function onboarding(){
   return `<div class="empty"><b>Todavía no hay un plan cargado.</b>
     <span>Armalo vos o tu entrenador en la pestaña Plan, o empezá con una plantilla y cambiala a tu gusto.</span>
     <div class="btns" style="justify-content:center">${Object.entries(TEMPLATES).map(([k,v]) => `<button class="btn ghost small" data-tpl="${k}">${esc(v.label)}</button>`).join("")}
-    <button class="btn main small" style="width:auto" data-v="plan">Armar desde cero</button></div></div>`;
+    <button class="btn main small" style="width:auto" data-v="plan">Armar desde cero</button></div>
+    ${window.PF_DEMO ? "" : `<p class="note demol">¿Querés ver cómo queda con datos? <a href="./?demo">Mirá la demo</a> · <a href="./?demo=entrenador">Soy entrenador</a></p>`}</div>`;
 }
 function renderForm(){
   const t = typeById(state.type), cur = current();
@@ -1886,13 +1894,13 @@ function renderLogin(){
   let hide = false; try { hide = sessionStorage.getItem("planfit-nologin")==="1"; } catch(e){}
   box.innerHTML = CLOUD && !logged() && !hide ? `<div class="card coach"><b>Guardá todo en tu cuenta</b>
     <span class="note">Entrá con Google y vas a ver tu plan, tus sesiones y tus grupos en el celu y en cualquier compu. Lo que ya cargaste acá se sube solo.</span>
-    <div class="btns">${gBtn()}<button class="btn ghost small" data-acct="later">Ahora no</button></div><p class="note legal">Al entrar aceptás los <a href="terminos.html" target="_blank">Términos</a> y la <a href="privacidad.html" target="_blank">Privacidad</a>.</p></div>` : "";
+    <div class="btns">${gBtn()}<button class="btn ghost small" data-acct="later">Ahora no</button></div><p class="note demol">¿Querés verla antes de crear tu cuenta? <a href="./?demo">Probá la demo</a> · <a href="./?demo=entrenador">Soy entrenador</a></p><p class="note legal">Al entrar aceptás los <a href="terminos.html" target="_blank">Términos</a> y la <a href="privacidad.html" target="_blank">Privacidad</a>.</p></div>` : "";
   if(state.view==="amigos") renderAmigos();
   if(state.view==="plan") renderEditor();
 }
 function accountBlock(){
   if(!CLOUD) return "";
-  if(!logged()) return det("cuenta", "Cuenta", "Sin cuenta", `<p class="note">Entrá con Google para guardar todo en tu cuenta y usar la app en cualquier dispositivo. Lo que ya cargaste en este navegador se sube solo.</p>${gBtn()}<p class="note legal">Al entrar aceptás los <a href="terminos.html" target="_blank">Términos</a> y la <a href="privacidad.html" target="_blank">Privacidad</a>.</p>`);
+  if(!logged()) return det("cuenta", "Cuenta", "Sin cuenta", `<p class="note">Entrá con Google para guardar todo en tu cuenta y usar la app en cualquier dispositivo. Lo que ya cargaste en este navegador se sube solo.</p>${gBtn()}<p class="note demol">¿Querés verla antes de crear tu cuenta? <a href="./?demo">Probá la demo</a> · <a href="./?demo=entrenador">Soy entrenador</a></p><p class="note legal">Al entrar aceptás los <a href="terminos.html" target="_blank">Términos</a> y la <a href="privacidad.html" target="_blank">Privacidad</a>.</p>`);
   const gd = gData();
   return det("cuenta", "Cuenta", user.email || "", `<div class="acct">${gd.foto ? `<img src="${esc(gd.foto)}" alt="" referrerpolicy="no-referrer">` : ""}<div><b>${esc(gd.nombre)}</b><div class="note">${esc(user.email || "")}</div></div></div>
     <p class="note" id="acctSync">${esc(syncState || saveNoteText())}</p>
@@ -2477,7 +2485,7 @@ async function nvAct(el){
     if(a==="give"){
       const n = el.dataset.n, d = new Date(); d.setMonth(d.getMonth()+1);
       const r = await sb.from("perfiles").update({nivel:n, nivel_vence: n==="gratis" ? null : iso(d)}).eq("user_id", id); if(r.error) throw r.error;
-      await adminSearch(($("#adQ")?.value || "").trim()); say2(n==="gratis" ? "Volvió a Gratis." : `Le diste ${NIVN[n]} por 1 mes.`); return;
+      await adminSearch(($("#acQ")?.value || "").trim()); say2(n==="gratis" ? "Volvió a Gratis." : `Le diste ${NIVN[n]} por 1 mes.`); return;
     }
   } catch(e){ say2(sbErr(e), true); }
 }
@@ -2519,11 +2527,19 @@ function gymBlock(){
     const rol = {dueno:"Sos el dueño", entrenador:"Sos entrenador", socio:"Sos socio"}[g.rol] || "Estás";
     return det("migym", "Mi gimnasio", g.nombre, `<p>${rol} de <b>${esc(g.nombre)}</b>.${g.vigente ? "" : ` <b class="down">El plan del gimnasio está vencido</b>: avisale al gimnasio para que lo renueve.`}</p>
       ${g.rol==="dueno" ? `<p class="note">El panel con tus entrenadores, socios y códigos está en la pestaña ${isCoach() ? "Alumnos" : "Amigos"}.</p><button class="btn ghost small" data-gy="panel">Ir al panel</button>`
-        : `${g.rol==="entrenador" && g.codigo_socios ? `<p class="note">Código para socios del gimnasio: <b class="num">${esc(g.codigo_socios)}</b></p>` : ""}<button class="btn ghost small danger" data-gy="leave">Salir de ${esc(g.nombre)}</button>`}`);
+        : `${g.rol==="entrenador" && g.codigo_socios ? `<p class="note">Código para socios del gimnasio: <b class="num">${esc(g.codigo_socios)}</b></p>` : ""}${gymVisBlock(g)}<button class="btn ghost small danger" data-gy="leave">Salir de ${esc(g.nombre)}</button>`}`);
   }
   return det("migym", "Mi gimnasio", "", `<p class="note">Si tu gimnasio usa ${esc(B0.nombre)}, pedí el código en recepción. Con el código de socios entrás al ranking del gimnasio; con el de entrenadores se activa tu cuenta de entrenador.</p>
     <div class="list-row">${fld("Código del gimnasio", `<input id="gyCode" class="n" maxlength="8" autocapitalize="characters" value="${esc(GY.pending)}" placeholder="ABC123">`)}<button class="btn ghost small" data-gy="join">Unirme</button></div>
     <p class="note">¿Tenés un gimnasio o un box? <a href="precios.html#gimnasio">Mirá el plan Gimnasio</a>.</p>`);
+}
+const gymVis = () => RL.perfil?.gym_visible !== false;
+function gymVisBlock(g){
+  const on = gymVis();
+  return `<div class="gvis"><label class="sw"><input type="checkbox" data-gy="vis"${on?" checked":""}><span class="sw-ui" aria-hidden="true"></span><span><b>Mostrar mis datos a otros socios</b><small>${on
+    ? `Aparecés en el ranking de ${esc(g.nombre)} con tu nombre y cuántas veces entrenaste.`
+    : `Nadie del gimnasio ve tus entrenos y vos tampoco ves el ranking de los demás.`}</small></span></label>
+    <p class="note">El gimnasio siempre ve tu asistencia. Tus pesos, comidas y notas no los ve nadie del gimnasio.</p></div>`;
 }
 function gymRankHTML(){
   const g = RL.gym; if(!g?.vigente || !GY.rank.length) return "";
@@ -2557,6 +2573,12 @@ async function gyAct(el){
   const a = el.dataset.gy, id = el.dataset.id;
   const run = async (fn, ok) => { try { await fn(); if(ok) toast(ok); } catch(e){ toast(sbErr(e).replace(/^.*?:\s*/, "") || "No se pudo.", true); } };
   if(a==="panel") return showView("amigos");
+  if(a==="vis") return run(async () => {
+    const on = el.checked, r = await sb.from("perfiles").update({gym_visible:on}).eq("user_id", user.id); if(r.error){ el.checked = !on; throw r.error; }
+    RL.perfil = {...(RL.perfil||{}), gym_visible:on};
+    if(RL.gym?.vigente){ const k = await sb.rpc("gimnasio_ranking"); GY.rank = k.data || []; }
+    renderEditor(); if(state.view==="amigos") renderAmigos();
+  }, el.checked ? "Listo: los socios ven tu nombre en el ranking." : "Listo: tus datos quedan ocultos para los demás socios.");
   if(a==="join") return run(async () => {
     const c = ($("#gyCode")?.value || "").trim().toUpperCase(); if(!c) throw new Error("Escribí el código del gimnasio.");
     const r = await sb.rpc("unirme_gimnasio", {p_codigo:c}); if(r.error) throw r.error;
@@ -2620,7 +2642,7 @@ function gymAdminHTML(){
     <div class="btns"><button class="btn ghost small" data-gy="admNew">Crear gimnasio</button><button class="btn ghost small" data-gy="admList">Actualizar lista</button></div>
     <div class="hist">${GY.adm.map(g => `<div class="h-item"><div class="h-top"><b>${esc(g.nombre)}</b><span class="tag ${vig(g)?"cls":""}">${vig(g) ? "Activo" : "Vencido"}</span></div>
       <div class="h-det">Dueño: ${esc(g.dueno?.email || "?")} · socios <b class="num">${esc(g.codigo_socios)}</b> · entrenadores <b class="num">${esc(g.codigo_staff)}</b> · plan ${esc(GYM_PLANES[g.plan]?.n || g.plan || "?")}: hasta ${g.max_socios ?? "?"} socios y ${g.max_entrenadores} entrenadores${g.vence ? ` · <b class="${vig(g)?"":"down"}">${vig(g) ? "pagó hasta" : "venció el"} ${esc(fmtDate(g.vence))}</b>` : " · sin vencimiento"}</div>
-      <div class="adrow"><span class="adl">Pagó hasta</span><input type="date" id="agD-${esc(g.id)}" value="${esc(g.vence||"")}" aria-label="Gimnasio pagó hasta"><button class="btn ghost small" data-gy="admRenew" data-id="${esc(g.id)}">Guardar</button>${g.activo ? `<button class="btn ghost small danger" data-gy="admBaja" data-id="${esc(g.id)}">Dar de baja</button>` : `<button class="btn ghost small" data-gy="admAlta" data-id="${esc(g.id)}">Dar de alta</button>`}<button class="btn ghost small" data-gy="admEdit" data-id="${esc(g.id)}">Editar</button></div></div>`).join("") || `<p class="note">Todavía no hay gimnasios.</p>`}</div>`;
+      <div class="ctlrow"><span class="ctl-l">Pagó hasta</span><input type="date" id="agD-${esc(g.id)}" value="${esc(g.vence||"")}" aria-label="Gimnasio pagó hasta"><button class="btn ghost small" data-gy="admRenew" data-id="${esc(g.id)}">Guardar</button>${g.activo ? `<button class="btn ghost small danger" data-gy="admBaja" data-id="${esc(g.id)}">Dar de baja</button>` : `<button class="btn ghost small" data-gy="admAlta" data-id="${esc(g.id)}">Dar de alta</button>`}<button class="btn ghost small" data-gy="admEdit" data-id="${esc(g.id)}">Editar</button></div></div>`).join("") || `<p class="note">Todavía no hay gimnasios.</p>`}</div>`;
   if(ed) h += `<div class="typecard" style="margin-top:10px"><h3>Editar ${esc(ed.nombre)}</h3>
     <div class="grid2">${fld("Nombre", `<input id="agEN" value="${esc(ed.nombre)}" maxlength="40">`)}${fld("Plan", gymPlanSel("agEPlan", ed.plan || "S"))}${fld("Máximo de socios", `<input id="agMaxS" class="n" inputmode="numeric" value="${esc(ed.max_socios ?? 100)}">`)}${fld("Máximo de entrenadores", `<input id="agMax" class="n" inputmode="numeric" value="${esc(ed.max_entrenadores)}">`)}
     ${fld("Color", `<input id="agC1" type="color" value="${esc(hexOk(ed.color)?ed.color:"#E2570E")}">`)}${fld("Color de noche", `<input id="agC2" type="color" value="${esc(hexOk(ed.color_noche)?ed.color_noche:"#FF7A33")}">`)}
@@ -2653,18 +2675,18 @@ function adminRow(p){
   const nivOk = nv!=="gratis" && (!p.nivel_vence || p.nivel_vence >= iso(new Date()));
   const head = `<div class="h-top"><b>${esc(p.nombre || p.email || "Sin nombre")}</b>${e?.fundador ? `<span class="tag cls">Fundador</span>` : ""}<span class="tag ${vigente(e)?"cls":""}">${esc(vigente(e) ? "Entrenador" : (e ? "Entrenador de baja" : p.rol))}</span>${nv!=="gratis" ? `<span class="nb nb-${esc(nv)}">${NIVN[nv]||""}</span>` : ""}</div>
     <div class="h-det">${esc(p.email || "")}${e ? ` · ${esc(e.marca)} · código ${esc(e.codigo)}` : ""}</div>`;
-  const niv = "nivel" in p ? `<div class="adrow"><span class="adl">Plan de la app</span>
+  const niv = "nivel" in p ? `<div class="ctlrow"><span class="ctl-l">Plan de la app</span>
       <select id="anN-${id}" aria-label="Plan de la app">${["gratis","plus","pro"].map(n => `<option value="${n}"${n===nv?" selected":""}>${NIVN[n]}</option>`).join("")}</select>
       <input type="date" id="anV-${id}" value="${esc(p.nivel_vence||"")}" aria-label="Plan de la app hasta">
       <button class="btn ghost small" data-ad="niv" data-id="${id}">Guardar</button></div>
-      <p class="note adn">${nv==="gratis" ? "Gratis." : `${NIVN[nv]} ${venceTxt(p.nivel_vence, nivOk)}.`} Fecha vacía = sin vencimiento.</p>` : "";
-  const ent = e ? `<div class="adrow"><span class="adl">Entrenador</span>
+      <p class="note ctl-n">${nv==="gratis" ? "Gratis." : `${NIVN[nv]} ${venceTxt(p.nivel_vence, nivOk)}.`} Fecha vacía = sin vencimiento.</p>` : "";
+  const ent = e ? `<div class="ctlrow"><span class="ctl-l">Entrenador</span>
       <input type="date" id="aeV-${id}" value="${esc(e.vence||"")}" aria-label="Entrenador hasta">
       <label class="chk"><input type="checkbox" id="aeF-${id}"${e.fundador?" checked":""}> Fundador</label>
       <button class="btn ghost small" data-ad="ent" data-id="${id}">Guardar</button>
       ${e.activo ? `<button class="btn ghost small danger" data-ad="baja" data-id="${id}">Dar de baja</button>` : `<button class="btn ghost small" data-ad="alta" data-id="${id}">Dar de alta</button>`}
       <button class="btn ghost small" data-ad="edit" data-id="${id}">Editar marca</button></div>
-      <p class="note adn">${e.activo ? venceTxt(e.vence, vigente(e)) : "De baja: sus alumnos pasan a Gratis."}${e.fundador ? " · Fundador: precio congelado." : ""}</p>`
+      <p class="note ctl-n">${e.activo ? venceTxt(e.vence, vigente(e)) : "De baja: sus alumnos pasan a Gratis."}${e.fundador ? " · Fundador: precio congelado." : ""}</p>`
     : `<div class="h-act"><button class="btn ghost small" data-ad="make" data-id="${id}">Hacer entrenador</button><button class="btn ghost small" data-ad="make" data-f="1" data-id="${id}">Hacer fundador (30 días)</button></div>`;
   return `<div class="h-item">${head}${niv}${ent}</div>`;
 }
@@ -2676,17 +2698,17 @@ function adminBlock(){
       <b>${esc(so.marca)}</b><span class="note">${esc([so.whatsapp && "WhatsApp " + so.whatsapp, so.instagram && "@" + so.instagram, fmtDate(so.creado.slice(0,10))].filter(Boolean).join(" · "))}</span>
       ${so.mensaje ? `<p class="note">“${esc(so.mensaje)}”</p>` : ""}
       <div class="list-row">${fld("Pagó hasta", `<input type="date" id="apV-${esc(so.user_id)}" value="${in30}">`)}<button class="btn ghost small" data-sol="approve" data-id="${esc(so.user_id)}">Aprobar</button><button class="btn ghost small danger" data-sol="reject" data-id="${esc(so.user_id)}">Rechazar</button></div></div>`).join("")}</div>` : "")
-    + `<div class="list-row">${fld("Buscar por mail", `<input id="adQ" placeholder="mail o parte del mail">`)}<button class="btn ghost small" data-ad="search">Buscar</button></div>
+    + `<div class="list-row">${fld("Buscar por mail", `<input id="acQ" placeholder="mail o parte del mail">`)}<button class="btn ghost small" data-ad="search">Buscar</button></div>
     <div class="hist">${RL.adminList.map(p => adminRow(p)).join("") || `<p class="note">Tocá Buscar para ver los usuarios.</p>`}</div>`;
   if(ed){
     body += `<div class="typecard"><h3>Marca de ${esc(ed.marca)}</h3>
-      <div class="grid2">${fld("Nombre de la marca", `<input id="adMarca" value="${esc(ed.marca)}" maxlength="30">`)}${fld("Código", `<input id="adCodigo" class="n" value="${esc(ed.codigo)}" maxlength="8">`)}
-      ${fld("Color", `<input id="adColor" type="color" value="${esc(hexOk(ed.color)?ed.color:"#E2570E")}">`)}${fld("Color de noche", `<input id="adColor2" type="color" value="${esc(hexOk(ed.color_noche)?ed.color_noche:"#FF7A33")}">`)}
-      ${fld("WhatsApp (5491112345678)", `<input id="adWa" inputmode="numeric" value="${esc(ed.whatsapp||"")}">`)}${fld("Instagram (sin @)", `<input id="adIg" value="${esc(ed.instagram||"")}">`)}</div>
-      ${fld("Logo (cuadrado, PNG o JPG)", `<input id="adLogo" type="file" accept="image/*">`)}
+      <div class="grid2">${fld("Nombre de la marca", `<input id="acMarca" value="${esc(ed.marca)}" maxlength="30">`)}${fld("Código", `<input id="acCodigo" class="n" value="${esc(ed.codigo)}" maxlength="8">`)}
+      ${fld("Color", `<input id="acColor" type="color" value="${esc(hexOk(ed.color)?ed.color:"#E2570E")}">`)}${fld("Color de noche", `<input id="acColor2" type="color" value="${esc(hexOk(ed.color_noche)?ed.color_noche:"#FF7A33")}">`)}
+      ${fld("WhatsApp (5491112345678)", `<input id="acWa" inputmode="numeric" value="${esc(ed.whatsapp||"")}">`)}${fld("Instagram (sin @)", `<input id="acIg" value="${esc(ed.instagram||"")}">`)}</div>
+      ${fld("Logo (cuadrado, PNG o JPG)", `<input id="acLogo" type="file" accept="image/*">`)}
       ${ed.logo ? `<div class="list-row"><img src="${esc(ed.logo)}" alt="Logo actual" style="width:56px;height:56px;border-radius:12px;object-fit:cover"><button class="btn ghost small" data-ad="nologo">Quitar logo</button></div>` : ""}
-      ${fld("Pagó hasta (vacío = sin vencimiento)", `<input type="date" id="adVence" value="${esc(ed.vence||"")}">`)}
-      <label class="chk"><input type="checkbox" id="adActivo"${ed.activo?" checked":""}> Activo (si lo apagás, sus alumnos vuelven a ver ${esc(B0.nombre)})</label>
+      ${fld("Pagó hasta (vacío = sin vencimiento)", `<input type="date" id="acVence" value="${esc(ed.vence||"")}">`)}
+      <label class="chk"><input type="checkbox" id="acActivo"${ed.activo?" checked":""}> Activo (si lo apagás, sus alumnos vuelven a ver ${esc(B0.nombre)})</label>
       <div class="btns"><button class="btn main small" style="width:auto" data-ad="save">Guardar marca</button><button class="btn ghost small" data-ad="cancel">Cancelar</button></div></div>`;
   }
   body += gymAdminHTML();
@@ -2702,24 +2724,29 @@ function resizeImg(file, size=256){
 async function adAct(el){
   const a = el.dataset.ad, id = el.dataset.id, say2 = (t,e) => { const m = $("#msgAdmin"); if(m){ m.textContent = t; m.classList.toggle("err", !!e); } };
   try {
-    if(a==="search"){ await adminSearch(($("#adQ")?.value || "").trim()); return; }
+    if(a==="search"){ await adminSearch(($("#acQ")?.value || "").trim()); return; }
     if(a==="make"){
       const p = RL.adminList.find(x => x.user_id===id);
       const ent = {user_id:id, marca:(p?.nombre || "Entrenador").split(" ")[0] + " Coach", codigo:genCode(6), activo:true, vence:addDays(iso(new Date()), el.dataset.f ? 30 : 7), color:B0.color, color_noche:B0.colorNoche};
       if(el.dataset.f) ent.fundador = true;
-      let r = await sb.from("entrenadores").insert(ent); if(r.error) throw r.error;
+      let r = await sb.from("entrenadores").insert(ent);
+      if(r.error && ent.fundador && /fundador/i.test(r.error.message||"")){ delete ent.fundador; r = await sb.from("entrenadores").insert(ent); }
+      if(r.error) throw r.error;
       r = await sb.from("perfiles").update({rol:"entrenador"}).eq("user_id", id); if(r.error) throw r.error;
       await adminSearch(""); RL.adminEdit = RL.adminList.find(x => x.user_id===id)?.ent || ent; renderEditor(); say2("Listo: ahora es entrenador. Cargale la marca."); return;
     }
     if(a==="niv"){ const n = $("#anN-"+id).value, v = $("#anV-"+id).value || null;
       const r = await sb.from("perfiles").update({nivel:n, nivel_vence: n==="gratis" ? null : v}).eq("user_id", id); if(r.error) throw r.error;
-      await adminSearch(($("#adQ")?.value || "").trim()); say2(n==="gratis" ? "Pasó a Gratis." : `${NIVN[n]} ${v ? "hasta el " + fmtDate(v) : "sin vencimiento"}.`); return; }
+      await adminSearch(($("#acQ")?.value || "").trim()); say2(n==="gratis" ? "Pasó a Gratis." : `${NIVN[n]} ${v ? "hasta el " + fmtDate(v) : "sin vencimiento"}.`); return; }
     if(a==="ent" || a==="baja" || a==="alta"){ const e = RL.adminList.find(x => x.user_id===id)?.ent; if(!e) return;
       const up = a==="ent" ? {vence:$("#aeV-"+id).value || null, fundador:$("#aeF-"+id).checked} : {activo: a==="alta"};
       if(a==="ent") up.activo = true;
-      const r = await sb.from("entrenadores").update(up).eq("user_id", id); if(r.error) throw r.error;
+      let r = await sb.from("entrenadores").update(up).eq("user_id", id), sinFund = false;
+      if(r.error && "fundador" in up && /fundador/i.test(r.error.message||"")){ delete up.fundador; sinFund = true; r = await sb.from("entrenadores").update(up).eq("user_id", id); }
+      if(r.error) throw r.error;
       await sb.from("perfiles").update({rol: (up.activo ?? e.activo) ? "entrenador" : "alumno"}).eq("user_id", id).neq("rol", "admin");
-      await adminSearch(($("#adQ")?.value || "").trim());
+      if(sinFund){ await adminSearch(($("#acQ")?.value || "").trim()); say2("Fecha guardada. Para marcar fundadores falta correr supabase-fundadores.sql en Supabase.", true); return; }
+      await adminSearch(($("#acQ")?.value || "").trim());
       say2(a==="baja" ? `${e.marca} quedó de baja.` : a==="alta" ? `${e.marca} está de alta otra vez.` : `Guardado: ${e.marca} ${up.vence ? "hasta el " + fmtDate(up.vence) : "sin vencimiento"}${up.fundador ? " · fundador" : ""}.`); return; }
     if(a==="edit"){ RL.adminEdit = {...RL.adminList.find(x => x.user_id===id).ent}; renderEditor(); return; }
     if(a==="renew"){ const e = RL.adminList.find(x => x.user_id===id)?.ent; if(!e) return;
@@ -2730,9 +2757,9 @@ async function adAct(el){
     if(a==="cancel"){ RL.adminEdit = null; renderEditor(); return; }
     if(a==="nologo"){ RL.adminEdit.logo = null; renderEditor(); return; }
     if(a==="save"){
-      const ed = RL.adminEdit, f = $("#adLogo")?.files?.[0];
-      const up = {marca:$("#adMarca").value.trim() || ed.marca, codigo:$("#adCodigo").value.trim().toUpperCase() || ed.codigo, color:$("#adColor").value, color_noche:$("#adColor2").value,
-        whatsapp:$("#adWa").value.replace(/\D/g,"") || null, instagram:$("#adIg").value.replace(/^@/,"").trim() || null, activo:$("#adActivo").checked, vence:$("#adVence").value || null, logo: f ? await resizeImg(f) : (ed.logo || null)};
+      const ed = RL.adminEdit, f = $("#acLogo")?.files?.[0];
+      const up = {marca:$("#acMarca").value.trim() || ed.marca, codigo:$("#acCodigo").value.trim().toUpperCase() || ed.codigo, color:$("#acColor").value, color_noche:$("#acColor2").value,
+        whatsapp:$("#acWa").value.replace(/\D/g,"") || null, instagram:$("#acIg").value.replace(/^@/,"").trim() || null, activo:$("#acActivo").checked, vence:$("#acVence").value || null, logo: f ? await resizeImg(f) : (ed.logo || null)};
       const r = await sb.from("entrenadores").update(up).eq("user_id", ed.user_id); if(r.error) throw r.error;
       await sb.from("perfiles").update({rol: up.activo ? "entrenador" : "alumno"}).eq("user_id", ed.user_id).neq("rol", "admin");
       RL.adminEdit = null; await adminSearch(""); say2("Marca guardada."); if(ed.user_id===user.id) loadRoles().catch(() => {});
@@ -3756,6 +3783,7 @@ function doAct(el){
     renderAll(); renderEditor(); sayPlan("Listo, la bitácora quedó vacía.");
   });
 }
+document.addEventListener("change", ev => { const t = ev.target; if(t.matches?.('input[data-gy="vis"]')) gyAct(t); });
 const pickMuscle = mu => { const c = mu.dataset.muscle; AM.cat = AM.cat===c ? "Todas" : c; renderAmigos(); };
 document.addEventListener("keydown", ev => { const mu = ev.target.closest?.("[data-muscle]"); if(mu && (ev.key==="Enter" || ev.key===" ")){ ev.preventDefault(); pickMuscle(mu); } });
 document.addEventListener("click", ev => {
@@ -3879,7 +3907,7 @@ cloudStart();
   const close = () => { W0.hidden = true; lsSet("planfit-bienvenida", true); };
   $("#wNext").onclick = () => { if(i < steps.length-1){ i++; draw(); } else close(); };
   $("#wSkip").onclick = close;
-  if(!lsGet("planfit-bienvenida", false) && !location.hash.includes("access_token")){ draw(); W0.hidden = false; setTimeout(() => $("#wNext").focus(), 50); }
+  if(!lsGet("planfit-bienvenida", false) && !window.PF_DEMO && !location.hash.includes("access_token")){ draw(); W0.hidden = false; setTimeout(() => $("#wNext").focus(), 50); }
 }
 }
 </script>
