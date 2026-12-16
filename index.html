@@ -2692,7 +2692,46 @@ function adminRow(p){
       <button class="btn ghost small" data-ad="edit" data-id="${id}">Editar marca</button></div>
       <p class="note ctl-n">${e.activo ? venceTxt(e.vence, vigente(e)) : "De baja: sus alumnos pasan a Gratis."}${e.fundador ? " · Fundador: precio congelado." : ""}</p>`
     : `<div class="h-act"><button class="btn ghost small" data-ad="make" data-id="${id}">Hacer entrenador</button><button class="btn ghost small" data-ad="make" data-f="1" data-id="${id}">Hacer fundador (30 días)</button></div>`;
-  return `<div class="h-item">${head}${niv}${ent}</div>`;
+  const ver = `<div class="h-act"><button class="btn ghost small" data-ad="datos" data-id="${id}">Ver entrenamientos y comidas</button></div>`;
+  return `<div class="h-item">${head}${niv}${ent}${ver}</div>`;
+}
+// ---- administrador: ver entrenamientos y comidas de un usuario (solo lectura) ----
+async function adminDatosLoad(id){
+  const desde = addDays(iso(new Date()), -30);
+  const [ss, cm, dt] = await Promise.all([
+    sb.from("sesiones").select("id,fecha,data").eq("user_id", id).gte("fecha", desde),
+    sb.from("comidas").select("fecha,data").eq("user_id", id).gte("fecha", desde),
+    sb.from("datos").select("cfg").eq("user_id", id).maybeSingle()]);
+  [ss, cm, dt].forEach(r => { if(r.error) throw r.error; });
+  const p = RL.adminList.find(x => x.user_id===id) || {};
+  RL.adminVer = {id, nombre:p.nombre || p.email || "Usuario", email:p.email || "",
+    ses:(ss.data||[]).map(r => r.data).filter(Boolean), com:(cm.data||[]).map(r => ({fecha:r.fecha, ...(r.data||{})})), cfg:dt.data?.cfg || null};
+}
+function adminDatosHTML(){
+  const v = RL.adminVer; if(!v) return "";
+  const hoy = iso(new Date()), d7 = addDays(hoy, -6);
+  const ss = v.ses.filter(s => s.kind!=="rest").sort((x,y) => (y.date||"").localeCompare(x.date||"") || (y.ts||0)-(x.ts||0));
+  const slots = v.cfg?.meals?.slots || [];
+  const slotName = k => slots.find(s => s.k===k)?.n || k;
+  const tot = (m, f) => Object.values(m||{}).reduce((a,x) => a + (num(x?.[f])||0), 0);
+  const dias = v.com.filter(c => Object.values(c.m||{}).some(x => x && (x.t || num(x.kcal)))).sort((a,b) => b.fecha.localeCompare(a.fecha));
+  const last = [ss[0]?.date, dias[0]?.fecha].filter(Boolean).sort().pop();
+  let h = `<div class="typecard" id="adVer"><div class="list-row"><h3 style="margin:0">${esc(v.nombre)}</h3><button class="btn ghost small" data-ad="datosClose">Cerrar</button></div>
+    <span class="note">${esc(v.email)} · últimos 30 días · solo lectura</span>
+    <div class="tiles"><div class="tile"><div class="v">${ss.filter(s => s.date >= d7).length}</div><div class="k">entrenos en 7 días</div></div>
+      <div class="tile"><div class="v">${dias.filter(c => c.fecha >= d7).length}/7</div><div class="k">días con comidas</div></div>
+      <div class="tile"><div class="v" style="font-size:18px">${last ? esc(fmtDate(last)) : "—"}</div><div class="k">última actividad</div></div></div>
+    <h3>Entrenamientos</h3>`;
+  h += ss.length ? ss.map(se => `<details class="cfg"><summary>${esc(fmtDate(se.date))} · ${esc(se.tname || "Sesión")}<small>${esc(summary(se))}</small></summary><div class="cfg-in">
+      ${(se.ex||[]).map(e => `<div class="note"><b>${esc(e.n)}</b>: ${esc((e.sets||[]).map(x => `${x[0]||0}×${x[1]||0}`).join(" · "))}</div>`).join("") || `<p class="note">Sin ejercicios cargados.</p>`}
+      ${se.notes ? `<p class="note">Nota: “${esc(se.notes)}”</p>` : ""}</div></details>`).join("")
+    : `<div class="empty">No cargó entrenamientos en los últimos 30 días.</div>`;
+  h += `<h3>Comidas</h3>`;
+  h += dias.length ? dias.map(c => { const k = Math.round(tot(c.m,"kcal")), pr = Math.round(tot(c.m,"p"));
+      return `<details class="cfg"><summary>${esc(fmtDate(c.fecha))}<small>${k ? `${k} kcal` : "sin calorías"}${pr ? ` · ${pr} g proteína` : ""}${c.agua ? ` · ${esc(fmt(c.agua,2))} L agua` : ""}</small></summary><div class="cfg-in">
+        ${Object.entries(c.m||{}).filter(([,x]) => x && (x.t || num(x.kcal))).map(([key,x]) => `<div class="note"><b>${esc(slotName(key))}</b>: ${esc(x.t || "—")}${num(x.kcal) ? ` · ${Math.round(num(x.kcal))} kcal` : ""}${num(x.p) ? ` · ${Math.round(num(x.p))} g prot.` : ""}</div>`).join("")}</div></details>`; }).join("")
+    : `<div class="empty">No cargó comidas en los últimos 30 días.</div>`;
+  return h + `</div>`;
 }
 function adminBlock(){
   if(!isAdmin()) return "";
@@ -2703,6 +2742,7 @@ function adminBlock(){
       ${so.mensaje ? `<p class="note">“${esc(so.mensaje)}”</p>` : ""}
       <div class="list-row">${fld("Pagó hasta", `<input type="date" id="apV-${esc(so.user_id)}" value="${in30}">`)}<button class="btn ghost small" data-sol="approve" data-id="${esc(so.user_id)}">Aprobar</button><button class="btn ghost small danger" data-sol="reject" data-id="${esc(so.user_id)}">Rechazar</button></div></div>`).join("")}</div>` : "")
     + `<div class="list-row">${fld("Buscar por mail", `<input id="acQ" placeholder="mail o parte del mail">`)}<button class="btn ghost small" data-ad="search">Buscar</button></div>
+    ${adminDatosHTML()}
     <div class="hist">${RL.adminList.map(p => adminRow(p)).join("") || `<p class="note">Tocá Buscar para ver los usuarios.</p>`}</div>`;
   if(ed){
     body += `<div class="typecard"><h3>Marca de ${esc(ed.marca)}</h3>
@@ -2729,6 +2769,8 @@ async function adAct(el){
   const a = el.dataset.ad, id = el.dataset.id, say2 = (t,e) => { const m = $("#msgAdmin"); if(m){ m.textContent = t; m.classList.toggle("err", !!e); } };
   try {
     if(a==="search"){ await adminSearch(($("#acQ")?.value || "").trim()); return; }
+    if(a==="datos"){ say2("Cargando…"); await adminDatosLoad(id); renderEditor(); say2(""); document.getElementById("adVer")?.scrollIntoView({behavior:"smooth", block:"start"}); return; }
+    if(a==="datosClose"){ RL.adminVer = null; renderEditor(); return; }
     if(a==="make"){
       const p = RL.adminList.find(x => x.user_id===id);
       const ent = {user_id:id, marca:(p?.nombre || "Entrenador").split(" ")[0] + " Coach", codigo:genCode(6), activo:true, vence:addDays(iso(new Date()), el.dataset.f ? 30 : 7), color:B0.color, color_noche:B0.colorNoche};
